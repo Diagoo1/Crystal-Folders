@@ -7,6 +7,8 @@
 **Give every folder a look of its own.**
 A color, a symbol, letters, a picture or any icon, for one folder or hundreds at once, on every Windows from 7 to 11.
 
+**[See it move: the website →](https://diagoo1.github.io/Crystal-Folders/)**
+
 <p><a href="README.md"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/lang-en-on.png" alt="English" height="32"></a><a href="README.ar.md"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/lang-ar-off.png" alt="العربية" height="32"></a></p>
 
 <p>
@@ -127,6 +129,7 @@ The version is in `src/CrystalFolders.csproj`. To publish an update, use a highe
 | `tests/` | The tests |
 | `installer/` · `tools/` | The setup script, and the scripts for builds, tests and pictures |
 | `docs/images/` | The pictures on this page (their folders are samples) |
+| `site/` | [The website](https://diagoo1.github.io/Crystal-Folders/): its scenes, texts and build |
 
 ## Support
 

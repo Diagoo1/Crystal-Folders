@@ -45,7 +45,7 @@ const social = page(1280, 640, `<div class="sky" style="position:absolute;inset:
 (async () => {
   if (!process.env.CF_RAW) { // both languages in both themes
     fs.mkdirSync(raw, { recursive: true });
-    await Promise.all(['en', 'ar'].flatMap(l => ['dark', 'light'].map(t => run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'hidden.ps1'), path.join(__dirname, 'pictures.ps1'), '100'], { CF_LANG: l, CF_THEME: t, CF_OUT: raw }).then(r => { if (/FAIL|timed out/.test(r)) throw new Error(r); }))));
+    await Promise.all(['en', 'ar'].flatMap(l => ['dark', 'light'].map(t => run('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(__dirname, 'hidden.ps1'), path.join(__dirname, 'pictures.ps1'), '100'], { CF_LANG: l, CF_THEME: t, CF_OUT: raw }).then(r => { const e = path.join(raw, `error-${l}-${t}.txt`); if (fs.existsSync(e)) throw new Error(fs.readFileSync(e, 'utf8')); if (/timed out/.test(r)) throw new Error(r); }))));
   }
   const jobs = [['banner', 1000, 420, banner, path.join(docs, 'banner.png')], ['social', 1280, 640, social, path.join(docs, 'social.jpg')]];
   const list = { folders: 'folders2', marked: 'marked', suggest: 'suggest', shapes: 'shapes', colors: 'colors', letters: 'letters', symbols: 'symbols', adjust: 'adjust', inside: 'covers', compare: 'compare', library: 'library', converter: 'converter', history: 'history', menu: 'menu', settings: 'settings', about: 'about' };

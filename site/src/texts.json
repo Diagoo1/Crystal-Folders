@@ -1,0 +1,62 @@
+{
+ "en": {
+  "name": "Crystal Folders",
+  "title": "Crystal Folders: a look of its own for every folder on Windows",
+  "about": "Colors, symbols, letters, pictures and icons for your folders and drives, one at a time or hundreds at once. Free and open source, for Windows 7 to 11.",
+  "get": "Download",
+  "other": "العربية",
+  "scenes": [
+   ["top", "h1", "Give every folder a look of its own", "Color, symbol, letters or a picture. For Windows 7 to 11, free and open source."],
+   ["side", "h2", "All of it in one window", "Your folders on one side, their new look on the other, and one button to apply it."],
+   ["side deep", "h2", "Hundreds at once", "Drop them in, choose a look, press once."],
+   ["side", "h2", "It understands their names", "Photos, invoices, music: each gets a fitting look, and nothing changes before you agree."],
+   ["side alt", "h2", "Any color you like", "Ready ones, one of your own, or two that blend."],
+   ["side deep", "h2", "Symbols, letters and emoji", "150 symbols with a search, up to six letters, or an emoji."],
+   ["top", "h2", "Eight shapes", "From classic to glass and night."],
+   ["side", "h2", "The cover comes from inside", "An album gets its cover, a photo folder its first photo, a film folder a frame of a film."],
+   ["side alt", "h2", "Your drives too", "An icon and a name for a disk or a USB stick."],
+   ["side", "h2", "Any picture becomes an icon", "Sharp in every size Windows asks for."],
+   ["side", "h2", "Every change can be undone", "The history remembers what was there before, even days later."],
+   ["top", "h2", "Dark or light, in five languages", "English, Arabic, Spanish, French and Russian."],
+   ["end", "h2", "Ready for your folders", "", "Download for Windows"]
+  ],
+  "one": "One file, no installation",
+  "sign": ["Made with", "by", "Tarek Sadek"],
+  "code": "The project on GitHub",
+  "chapters": ["Start", "The window", "Hundreds", "By name", "Colors", "Symbols", "Shapes", "Covers", "Drives", "Icons", "Undo", "Look", "Download"],
+  "play": "Play the whole tour",
+  "pause": "Pause",
+  "motion": "Motion is off. <b>Turn it on</b>",
+  "stop": "Stop the motion"
+ },
+ "ar": {
+  "name": "Crystal Folders",
+  "title": "Crystal Folders: شكل خاص لكل فولدر على ويندوز",
+  "about": "ألوان ورموز وحروف وصور وأيقونات لفولدراتك وأقراصك، واحد واحد أو مئات مرة واحدة. مجاني ومفتوح المصدر، من ويندوز 7 لـ 11.",
+  "get": "تحميل",
+  "other": "English",
+  "scenes": [
+   ["top", "h1", "خلّي لكل فولدر شكله", "لون أو رمز أو حروف أو صورة. من ويندوز 7 لـ 11، مجاني ومفتوح المصدر."],
+   ["side", "h2", "كل حاجة في نافذة واحدة", "فولدراتك في ناحية، وشكلها الجديد في الناحية التانية، وزرار واحد للتطبيق."],
+   ["side deep", "h2", "مئات الفولدرات مرة واحدة", "اسحبها، اختار الشكل، واضغط مرة."],
+   ["side", "h2", "بيفهم الاسم لوحده", "صور، فواتير، موسيقى: كل واحد بالشكل اللي يناسبه، ومفيش حاجة بتتغير قبل موافقتك."],
+   ["side alt", "h2", "أي لون يعجبك", "ألوان جاهزة، أو لون من عندك، أو لونين متدرّجين."],
+   ["side deep", "h2", "رموز وحروف وإيموجي", "150 رمز ومعاهم بحث، أو لحد ست حروف، أو إيموجي."],
+   ["top", "h2", "تمن أشكال للفولدر", "من الكلاسيك للزجاج والليلي."],
+   ["side", "h2", "الغلاف من جوّه الفولدر", "الألبوم ياخد غلافه، والصور أول صورة، والأفلام لقطة من فيلم."],
+   ["side alt", "h2", "والأقراص كمان", "أيقونة واسم للقرص أو للفلاشة."],
+   ["side", "h2", "أي صورة تبقى أيقونة", "واضحة بكل المقاسات اللي ويندوز محتاجها."],
+   ["side", "h2", "كل تغيير ليه رجوع", "السجل فاكر الشكل القديم، حتى بعد أيام."],
+   ["top", "h2", "فاتح أو داكن، وبخمس لغات", "العربية والإنجليزية والإسبانية والفرنسية والروسية."],
+   ["end", "h2", "جاهز لفولدراتك", "", "تحميل لويندوز"]
+  ],
+  "one": "ملف واحد من غير تثبيت",
+  "sign": ["صُنع بكل", "بواسطة", "طارق صادق"],
+  "code": "المشروع على GitHub",
+  "chapters": ["البداية", "النافذة", "مئات", "بالاسم", "الألوان", "الرموز", "الأشكال", "الغلاف", "الأقراص", "الأيقونات", "التراجع", "المظهر", "التحميل"],
+  "play": "شغّل الجولة كلها",
+  "pause": "إيقاف مؤقت",
+  "motion": "الحركة موقوفة، <b>شغّلها</b>",
+  "stop": "إيقاف الحركة"
+ }
+}

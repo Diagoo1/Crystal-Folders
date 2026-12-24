@@ -80,7 +80,8 @@ Go 'History'; Shot 'history'
 Go 'Settings'; Shot 'settings'; $st=$window.FindName('SettingsPage').FindName('Tabs'); $st.SelectedIndex=3; Pump 700; Shot 'windows'; $st.SelectedIndex=1; Pump 700; Shot 'settings-folders'
 Go 'About'; Pump 900; Shot 'about'
 $night="$base\$(if($ar){'ليل'}else{'Night'}).jpg"; Copy-Item "$($dirs[3])\Album\folder.jpg" $night; $window.Open([string[]]@((Get-ChildItem $dirs[4] -Filter *.jpg).FullName,(Get-ChildItem $dirs[0] -Filter *.jpg).FullName,$night)); Pump 2200; Shot 'converter'
-}catch{ "FAIL $_ line $($_.InvocationInfo.ScriptLineNumber)" } finally { Get-ChildItem $base -Recurse -Force|%{$_.Attributes='Normal'}; Remove-Item $base -Recurse -Force; "left $(Test-Path $base)" }
+if($env:CF_MORE){ . $env:CF_MORE } # the website takes its own pieces
+}catch{ [IO.File]::WriteAllText("$out\error-$lang-$th.txt","$_ line $($_.InvocationInfo.ScriptLineNumber)") } finally { Get-ChildItem $base -Recurse -Force|%{$_.Attributes='Normal'}; Remove-Item $base -Recurse -Force; "left $(Test-Path $base)" }
 $window.Close()
 })
 Get-ChildItem $data -Recurse -Force | ForEach-Object { $_.Attributes = 'Normal' }; Remove-Item $data -Recurse -Force

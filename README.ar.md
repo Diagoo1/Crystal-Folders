@@ -1,3 +1,4 @@
+| `site/` | [موقع البرنامج](https://diagoo1.github.io/Crystal-Folders/ar/): مشاهده ونصوصه وطريقة بنائه |
 <div align="center">
 
 <img src="docs/images/banner.png" alt="Crystal Folders" width="460">
@@ -5,6 +6,8 @@
 # Crystal Folders
 
 <p dir="rtl"><b>أعطِ كل فولدر شكلًا خاصًا به.</b><br>لون أو رمز أو حروف أو صورة أو أي أيقونة، لفولدر واحد أو لمئات مرة واحدة، على كل إصدارات ويندوز من 7 إلى 11.</p>
+
+**[شاهده يتحرك: موقع البرنامج ←](https://diagoo1.github.io/Crystal-Folders/ar/)**
 
 <p><a href="README.md"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/lang-en-off.png" alt="English" height="32"></a><a href="README.ar.md"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/lang-ar-on.png" alt="العربية" height="32"></a></p>
 
