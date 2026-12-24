@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.8: Windows 7 SP1, 8.1, 10 (1607 and later) and 11 -->
+    <TargetFramework>net48</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <RootNamespace>CrystalFolders</RootNamespace>
+    <AssemblyName>CrystalFolders</AssemblyName>
+    <!-- The only place of the version. The release on GitHub has it as its tag: v1.0, v1.1, v1.2 ... -->
+    <AppVersion Condition="'$(AppVersion)' == ''">1.0</AppVersion>
+    <Version>$(AppVersion)</Version>
+    <InformationalVersion>$(AppVersion)</InformationalVersion>
+    <AssemblyVersion>$(AppVersion).0.0</AssemblyVersion>
+    <FileVersion>$(AppVersion).0.0</FileVersion>
+    <Copyright>Tarek Sadek. MIT License</Copyright>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <Company>Tarek Sadek</Company>
+    <Product>Crystal Folders</Product>
+    <AssemblyTitle>Crystal Folders</AssemblyTitle>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="iNKORE.UI.WPF.Modern" Version="0.11.0" />
+    <!-- Puts every DLL inside the one .exe -->
+    <PackageReference Include="Costura.Fody" Version="6.2.0" PrivateAssets="all" />
+    <PackageReference Include="Fody" Version="6.9.3" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Assets\**\*" />
+    <Resource Include="Fonts\*.ttc" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="Microsoft.CSharp" />
+    <!-- For trying the update without GitHub: build.ps1 -UpdateFeed -->
+    <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" Condition="'$(UpdateFeed)' != ''" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,39 @@
+<UserControl x:Class="CrystalFolders.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+             xmlns:app="clr-namespace:CrystalFolders">
+    <Grid Margin="28,18,0,0">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,28,0">
+            <DockPanel>
+                <app:QuickSearch x:Name="Search" DockPanel.Dock="Right" Width="270" Margin="16,0,0,0" VerticalAlignment="Center" Hint="{DynamicResource Settings_Search}" />
+                <StackPanel>
+                    <TextBlock Text="{DynamicResource Nav_Settings}" Style="{StaticResource Title}" />
+                    <TextBlock Style="{StaticResource Quiet}" FontSize="14" Text="{DynamicResource Settings_Subtitle}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                </StackPanel>
+            </DockPanel>
+            <DockPanel Margin="0,16,0,6">
+                <!-- Changes of all tabs wait here: how many, what they are, and the button that carries them out -->
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <Button x:Name="ChangesButton" Click="Changes_Click" Width="38" Height="38" Padding="0" Margin="0,0,8,0" Visibility="Collapsed">
+                        <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.TextBulletListLtr_20_Regular}" FontSize="18" />
+                    </Button>
+                    <Button x:Name="ApplyButton" Click="Apply_Click" Height="38" MinWidth="108" Padding="18,0" Style="{DynamicResource AccentButtonStyle}" IsEnabled="False">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:FontIcon x:Name="ApplyIcon" Icon="{x:Static ui:FluentSystemIcons.Checkmark_20_Filled}" FontSize="16" Margin="0,0,8,0" Visibility="Collapsed" />
+                            <TextBlock x:Name="ApplyText" FontWeight="SemiBold" VerticalAlignment="Center" />
+                            <Border x:Name="CountBubble" MinWidth="22" Height="22" Padding="6,0" Margin="9,0,0,0" CornerRadius="11" Background="{DynamicResource OnBrand}" Visibility="Collapsed">
+                                <TextBlock x:Name="CountText" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource Brand}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <app:SlideList x:Name="Tabs" Style="{StaticResource Tabs}" SelectionChanged="Tabs_Changed" />
+            </DockPanel>
+        </StackPanel>
+        <ScrollViewer x:Name="Scroller" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid x:Name="Panels" Margin="0,0,28,24" />
+        </ScrollViewer>
+    </Grid>
+</UserControl>

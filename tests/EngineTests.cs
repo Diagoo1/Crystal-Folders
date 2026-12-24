@@ -1,0 +1,257 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Security.AccessControl;
+using System.Security.Principal;
+using System.Text;
+using System.Threading;
+using CrystalFolders.Engine;
+using Xunit;
+
+public class EngineTests : IDisposable
+{
+    private readonly string _root = Path.Combine(Path.GetTempPath(), "CrystalFoldersTests", Guid.NewGuid().ToString("N"));
+    private readonly Customizer _engine;
+    private static readonly byte[] Blue = Icon(200), Red = Icon(90);
+
+    public EngineTests() { Directory.CreateDirectory(_root); _engine = new Customizer(Path.Combine(_root, "data")); }
+
+    public void Dispose()
+    {
+        foreach (var path in Directory.GetFileSystemEntries(_root, "*", SearchOption.TopDirectoryOnly))
+            if ((File.GetAttributes(path) & FileAttributes.ReparsePoint) != 0) Directory.Delete(path);
+        foreach (var path in Directory.GetFileSystemEntries(_root, "*", SearchOption.AllDirectories)) File.SetAttributes(path, Directory.Exists(path) ? FileAttributes.Directory : FileAttributes.Normal);
+        Directory.Delete(_root, true);
+    }
+
+    private static byte[] Icon(byte tone) => IconFile.Create(new[] { 16, 32, 48 }.Select(n => new IconFrame(n, Enumerable.Repeat(tone, n * n * 4).ToArray())).ToArray());
+    private string Folder(string name) => Directory.CreateDirectory(Path.Combine(_root, name)).FullName;
+    private static string Ini(string folder) => Path.Combine(folder, "desktop.ini");
+    private static DesktopIni Read(string folder) => DesktopIni.Parse(File.ReadAllBytes(Ini(folder)));
+    private static string[] Files(string folder) => Directory.GetFiles(folder).Select(Path.GetFileName).OrderBy(n => n).ToArray()!;
+    private Outcome Apply(string folder, byte[] icon, bool inside = true) => _engine.Apply(new[] { folder }, icon, inside);
+
+    [Fact]
+    public void Apply_writes_a_hidden_icon_that_Windows_can_read()
+    {
+        var f = Folder("صور العائلة");
+        Assert.Equal(1, Apply(f, Blue).Changed);
+        var icon = Path.Combine(f, Read(f).Icon!);
+        Assert.False(Path.IsPathRooted(Read(f).Icon));
+        Assert.Equal(FileAttributes.Hidden | FileAttributes.System, File.GetAttributes(icon) & (FileAttributes.Hidden | FileAttributes.System));
+        Assert.True(File.GetAttributes(f).HasFlag(FileAttributes.ReadOnly));
+        using var read = new System.Drawing.Icon(icon, 32, 32);
+        Assert.Equal(32, read.Width);
+    }
+
+    [Fact] // Windows needs another date to show the new icon, but the order by date has to stay
+    public void The_date_of_the_folder_stays_except_for_a_tiny_step()
+    {
+        var f = Folder("dated"); Folder(@"dated\inside");
+        var date = new DateTime(2020, 5, 1, 10, 30, 0, DateTimeKind.Utc);
+        Directory.SetLastWriteTimeUtc(f, date);
+        var last = date;
+        void Check()
+        {
+            var now = Directory.GetLastWriteTimeUtc(f);
+            Assert.NotEqual(last, now);
+            Assert.InRange(now, date, date.AddSeconds(8));
+            last = now;
+        }
+        var first = Apply(f, Blue); Check();
+        var second = Apply(f, Red); Check();
+        _engine.Undo(second.Operation!); Check();
+        _engine.Undo(first.Operation!); Check();
+    }
+
+    [Fact] // 0.3: the second time failed, and the folder lost its first icon
+    public void Changing_the_icon_again_works_and_leaves_one_icon_file()
+    {
+        var f = Folder("a");
+        Apply(f, Blue);
+        var second = Apply(f, Red);
+        Assert.Equal(1, second.Changed);
+        Assert.Empty(second.Failures);
+        Assert.Equal(2, Files(f).Length);
+        Assert.True(File.Exists(Path.Combine(f, Read(f).Icon!)));
+    }
+
+    [Fact] // 0.3: the whole file was thrown away
+    public void Names_and_settings_of_others_stay()
+    {
+        var f = Folder("docs");
+        File.WriteAllText(Ini(f), "\r\n[.ShellClassInfo]\r\nLocalizedResourceName=@%SystemRoot%\\system32\\shell32.dll,-21770\r\nIconResource=%SystemRoot%\\system32\\imageres.dll,-112\r\nIconFile=%SystemRoot%\\system32\\shell32.dll\r\nIconIndex=-235\r\n[ViewState]\r\nMode=4\r\n", Encoding.Unicode);
+        var before = File.ReadAllBytes(Ini(f));
+        Apply(f, Blue);
+        var text = File.ReadAllText(Ini(f), Encoding.Unicode);
+        Assert.Contains("LocalizedResourceName=@%SystemRoot%\\system32\\shell32.dll,-21770", text);
+        Assert.Contains("Mode=4", text);
+        Assert.DoesNotContain("IconIndex", text);
+
+        // Reset gives this folder back the icon of Windows, not a plain yellow one
+        Assert.Equal(1, _engine.Reset(new[] { f }).Changed);
+        Assert.Equal("%SystemRoot%\\system32\\imageres.dll,-112", Read(f).IconResource);
+        Assert.Contains("LocalizedResourceName", File.ReadAllText(Ini(f), Encoding.Unicode));
+
+        foreach (var step in _engine.Journal.List()) Assert.Empty(_engine.Undo(step).Failures);
+        Assert.Equal(before, File.ReadAllBytes(Ini(f)));
+    }
+
+    [Fact]
+    public void Reset_leaves_the_icon_of_Windows_alone()
+    {
+        var f = Folder("music");
+        File.WriteAllText(Ini(f), "[.ShellClassInfo]\r\nIconResource=%SystemRoot%\\system32\\imageres.dll,-108\r\n", Encoding.Unicode);
+        var before = File.ReadAllBytes(Ini(f));
+        Assert.Equal(1, _engine.Reset(new[] { f }).AlreadyRight);
+        Assert.Equal(before, File.ReadAllBytes(Ini(f)));
+    }
+
+    [Fact]
+    public void Reset_removes_everything_this_program_added()
+    {
+        var f = Folder("b");
+        File.WriteAllText(Path.Combine(f, "mine.ico"), "x");
+        Apply(f, Blue);
+        Assert.Equal(1, _engine.Reset(new[] { f }).Changed);
+        Assert.Equal(new[] { "mine.ico" }, Files(f));
+        Assert.False(File.GetAttributes(f).HasFlag(FileAttributes.ReadOnly));
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void Undo_brings_back_each_step_exactly(bool inside)
+    {
+        var f = Folder("c");
+        File.WriteAllText(Ini(f), "[.ShellClassInfo]\r\nInfoTip=مرحبا\r\nIconResource=folder_icon.ico,0\r\n", Encoding.Unicode);
+        File.SetAttributes(Ini(f), FileAttributes.Hidden | FileAttributes.System);
+        File.WriteAllBytes(Path.Combine(f, "folder_icon.ico"), Red);
+        File.SetAttributes(Path.Combine(f, "folder_icon.ico"), FileAttributes.Hidden | FileAttributes.System);
+        var start = File.ReadAllBytes(Ini(f));
+
+        Apply(f, Blue, inside);
+        Assert.DoesNotContain("folder_icon.ico", Files(f));
+        var middle = File.ReadAllBytes(Ini(f));
+        var middleFiles = Files(f);
+        Apply(f, Red, inside);
+
+        var steps = _engine.Journal.List();
+        // The older step has to wait for the newer one
+        Assert.Equal(Problem.ChangedSince, _engine.Undo(steps[1]).Failures.Single().Problem);
+        Assert.Equal(1, _engine.Undo(steps[0]).Changed);
+        Assert.Equal(middle, File.ReadAllBytes(Ini(f)));
+        Assert.Equal(middleFiles, Files(f));
+        Assert.Equal(1, _engine.Undo(steps[1]).Changed);
+        Assert.Equal(start, File.ReadAllBytes(Ini(f)));
+        Assert.Equal(new[] { "desktop.ini", "folder_icon.ico" }, Files(f));
+        Assert.Equal(Red, File.ReadAllBytes(Path.Combine(f, "folder_icon.ico")));
+        Assert.False(File.GetAttributes(f).HasFlag(FileAttributes.ReadOnly));
+        Assert.All(_engine.Journal.List(), s => Assert.True(s.Undone));
+    }
+
+    [Fact]
+    public void Undo_does_not_overwrite_what_the_user_changed_since()
+    {
+        var f = Folder("d");
+        var step = Apply(f, Blue).Operation!;
+        File.SetAttributes(Ini(f), FileAttributes.Normal);
+        File.WriteAllText(Ini(f), "[.ShellClassInfo]\r\nInfoTip=new\r\n");
+        Assert.Equal(Problem.ChangedSince, _engine.Undo(step).Failures.Single().Problem);
+        Assert.Contains("InfoTip=new", File.ReadAllText(Ini(f)));
+    }
+
+    [Fact] // 0.3 went out of the chosen folder through links
+    public void Scanning_stays_inside_and_lists_each_folder_once()
+    {
+        var top = Folder("top"); var deep = Folder(@"top\one\two"); Folder("outside\\private");
+        new DirectoryInfo(Folder(@"top\hidden")).Attributes |= FileAttributes.Hidden;
+        var link = Path.Combine(top, "link");
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{link}\" \"{Path.Combine(_root, "outside")}\"") { UseShellExecute = false, CreateNoWindow = true })!.WaitForExit();
+        try
+        {
+            Assert.True(Directory.Exists(Path.Combine(link, "private")));
+            Assert.Equal(new[] { top, deep, Path.Combine(top, "one") }.OrderBy(p => p), FolderScanner.Collect(new[] { top, deep }, true).OrderBy(p => p));
+            Assert.Equal(new[] { top }, FolderScanner.Collect(new[] { top }, false));
+        }
+        finally { Directory.Delete(link); }
+    }
+
+    [Fact]
+    public void A_folder_that_refuses_is_named_and_the_others_go_on()
+    {
+        var locked = Folder("locked"); var good = Folder("good");
+        var info = new DirectoryInfo(locked);
+        var rule = new FileSystemAccessRule(WindowsIdentity.GetCurrent().User!, FileSystemRights.CreateFiles | FileSystemRights.WriteAttributes, AccessControlType.Deny);
+        var rights = info.GetAccessControl(); rights.AddAccessRule(rule); info.SetAccessControl(rights);
+        try
+        {
+            var result = _engine.Apply(new[] { locked, Path.Combine(_root, "gone"), Environment.GetFolderPath(Environment.SpecialFolder.Windows), Environment.GetFolderPath(Environment.SpecialFolder.System), good }, Blue, true);
+            Assert.Equal(1, result.Changed);
+            Assert.Equal(new[] { Problem.Denied, Problem.Missing, Problem.Protected, Problem.Protected }, result.Failures.Select(x => x.Problem));
+            Assert.Empty(Files(locked));
+        }
+        finally { rights.RemoveAccessRule(rule); info.SetAccessControl(rights); }
+    }
+
+    [Fact]
+    public void A_file_in_use_leaves_the_folder_as_it_was()
+    {
+        var f = Folder("busy");
+        Apply(f, Blue);
+        var before = Files(f);
+        using (new FileStream(Ini(f), FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            var result = Apply(f, Red);
+            Assert.Equal(0, result.Changed);
+            Assert.Contains(result.Failures.Single().Problem, new[] { Problem.InUse, Problem.Denied });
+        }
+        Assert.Equal(before, Files(f));
+        Assert.True(File.Exists(Path.Combine(f, Read(f).Icon!)));
+    }
+
+    [Fact]
+    public void Stopping_keeps_what_is_done_and_it_can_be_undone()
+    {
+        var folders = Enumerable.Range(0, 20).Select(i => Folder("many" + i)).ToArray();
+        var stop = new CancellationTokenSource();
+        var result = _engine.Apply(folders, Blue, true, progress: new Now(n => { if (n == 5) stop.Cancel(); }), stop: stop.Token);
+        Assert.True(result.Stopped);
+        Assert.Equal(5, result.Changed);
+        Assert.Equal(5, _engine.Undo(_engine.Journal.List().Single()).Changed);
+        Assert.All(folders, f => Assert.Empty(Files(f)));
+    }
+
+    [Fact]
+    public void Applying_the_same_look_twice_does_nothing()
+    {
+        var f = Folder("same");
+        Apply(f, Blue);
+        Assert.Equal(1, Apply(f, Blue).AlreadyRight);
+        Assert.Single(_engine.Journal.List());
+    }
+
+    [Fact]
+    public void A_history_cut_short_by_a_power_cut_is_still_read()
+    {
+        Apply(Folder("p1"), Blue);
+        File.AppendAllText(Directory.GetFiles(Path.Combine(_root, "data", "History"), "*.jsonl").Single(), "{\"Path\":\"C:\\\\hal");
+        Assert.Equal(1, _engine.Journal.List().Single().Count);
+        Assert.Equal(1, _engine.Undo(_engine.Journal.List().Single()).Changed);
+    }
+
+    [Fact]
+    public void Arabic_text_survives_in_a_file_written_the_old_way()
+    {
+        var ini = DesktopIni.Parse(Encoding.Default.GetBytes("[.shellclassinfo]\nInfoTip=caf\n")).WithIcon(@"C:\صور\أيقونة.ico,0");
+        var again = DesktopIni.Parse(ini.ToBytes());
+        Assert.Equal(@"C:\صور\أيقونة.ico", again.Icon);
+        Assert.False(again.IsEmpty);
+        Assert.True(DesktopIni.Parse(Encoding.Unicode.GetBytes("; a comment\r\n[.ShellClassInfo]\r\n")).IsEmpty);
+    }
+
+    private class Now : IProgress<int>
+    {
+        private readonly Action<int> _act;
+        public Now(Action<int> act) { _act = act; }
+        public void Report(int value) => _act(value);
+    }
+}

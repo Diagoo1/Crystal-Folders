@@ -1,0 +1,113 @@
+<UserControl x:Class="CrystalFolders.AboutPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+             xmlns:app="clr-namespace:CrystalFolders">
+    <UserControl.Resources>
+        <Style x:Key="RoundButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Width" Value="42" />
+            <Setter Property="Height" Value="42" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="10,0,0,0" />
+        </Style>
+        <DataTemplate x:Key="PartRow">
+            <Button Style="{StaticResource PlainButton}" Click="Link_Click" Tag="{Binding Link}" app:Skin.Radius="10" Height="Auto" Padding="12,8" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" AutomationProperties.Name="{Binding Name}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                    <TextBlock Style="{StaticResource Quiet}" FontSize="12" Text="{Binding Details}" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+        <!-- Two quick beats, then a rest, like a real heart -->
+        <Storyboard x:Key="Beat" RepeatBehavior="Forever" Timeline.DesiredFrameRate="40">
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeartSize" Storyboard.TargetProperty="ScaleX">
+                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:0.14" Value="1.22" /><EasingDoubleKeyFrame KeyTime="0:0:0.28" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:0.42" Value="1.14" /><EasingDoubleKeyFrame KeyTime="0:0:0.62" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:1.7" Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+            <DoubleAnimationUsingKeyFrames Storyboard.TargetName="HeartSize" Storyboard.TargetProperty="ScaleY">
+                <EasingDoubleKeyFrame KeyTime="0:0:0" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:0.14" Value="1.22" /><EasingDoubleKeyFrame KeyTime="0:0:0.28" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:0.42" Value="1.14" /><EasingDoubleKeyFrame KeyTime="0:0:0.62" Value="1" /><EasingDoubleKeyFrame KeyTime="0:0:1.7" Value="1" />
+            </DoubleAnimationUsingKeyFrames>
+        </Storyboard>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,18,28,24">
+            <TextBlock Text="{DynamicResource Nav_About}" Style="{StaticResource Title}" Margin="0,0,0,14" />
+            <Border Style="{StaticResource Card}" Padding="22,18" Margin="0,0,0,12">
+                <StackPanel>
+                    <DockPanel>
+                        <Button x:Name="UpdateButton" DockPanel.Dock="Right" Click="Update_Click" Style="{StaticResource AccentButtonStyle}" Height="40" Padding="18,0" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.ArrowSync_20_Regular}" FontSize="17" Margin="0,0,9,0" Foreground="{Binding Foreground, ElementName=UpdateButton}" />
+                                <TextBlock x:Name="UpdateText" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Image Source="/Assets/logo.png" Width="68" Height="64" Margin="0,0,20,0" FlowDirection="LeftToRight" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Crystal Folders" FontSize="21" FontWeight="Bold" />
+                            <TextBlock Text="{DynamicResource About_Text}" TextWrapping="Wrap" Opacity="0.8" Margin="0,2,0,3" />
+                            <TextBlock Style="{StaticResource Quiet}" FontSize="12" TextWrapping="Wrap"><Run x:Name="Version" /><Run x:Name="UpdateTitle" /></TextBlock>
+                        </StackPanel>
+                    </DockPanel>
+                    <ProgressBar x:Name="UpdateBar" Margin="0,14,0,0" />
+                </StackPanel>
+            </Border>
+
+            <!-- The designer -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="120" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                    <!-- The cover melts into the card -->
+                    <Border CornerRadius="14,14,0,0" ClipToBounds="True" Background="{DynamicResource Banner}">
+                        <Border.OpacityMask><LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1"><GradientStop Offset="0.35" Color="#FF000000" /><GradientStop Offset="1" Color="#00000000" /></LinearGradientBrush></Border.OpacityMask>
+                        <app:FineWaves Stroke="{DynamicResource BrandFill}" />
+                    </Border>
+                    <StackPanel Grid.Row="1" Margin="26,0,26,18">
+                        <Grid Margin="0,-58,0,0">
+                            <Grid Width="116" Height="116" HorizontalAlignment="Left" FlowDirection="LeftToRight">
+                                <Ellipse Width="110" Height="110"><Ellipse.Fill><ImageBrush ImageSource="/Assets/avatar.png" Stretch="UniformToFill" /></Ellipse.Fill></Ellipse>
+                                <app:TurningRing Fill="{DynamicResource BrandFill}" Glint="{DynamicResource Glint}" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                                <Button Style="{StaticResource RoundButton}" Click="Link_Click" Tag="https://github.com/Diagoo1/Crystal-Folders" ToolTip="{DynamicResource About_Project}" AutomationProperties.Name="{DynamicResource About_Project}"><ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Globe_20_Regular}" FontSize="19" /></Button>
+                                <Button Style="{StaticResource RoundButton}" Click="Link_Click" Tag="https://github.com/Diagoo1/Crystal-Folders/issues" ToolTip="{DynamicResource About_Report}" AutomationProperties.Name="{DynamicResource About_Report}"><ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Bug_20_Regular}" FontSize="19" /></Button>
+                                <Button Style="{StaticResource RoundButton}" Click="Link_Click" Tag="mailto:tarek.sadek44@gmail.com" ToolTip="{DynamicResource About_Email}" AutomationProperties.Name="{DynamicResource About_Email}"><ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Mail_20_Regular}" FontSize="19" /></Button>
+                                <Button Style="{StaticResource RoundButton}" Click="Link_Click" Tag="https://paypal.me/Diagoo1" ToolTip="{DynamicResource About_Donate}" AutomationProperties.Name="{DynamicResource About_Donate}"><ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Heart_20_Regular}" FontSize="19" /></Button>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{DynamicResource About_Name}" FontSize="25" FontWeight="Bold" Margin="0,10,0,0" />
+                        <TextBlock Text="{DynamicResource About_Role}" FontWeight="SemiBold" Foreground="{DynamicResource Brand}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                            <TextBlock Text="{DynamicResource Made_Before}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <Path Margin="7,1,7,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5" Width="17" Height="16" Stretch="Uniform"
+                                  Data="M12,21.3 L10.6,20 C5.4,15.4 2,12.3 2,8.5 C2,5.4 4.4,3 7.5,3 C9.2,3 10.9,3.8 12,5.1 C13.1,3.8 14.8,3 16.5,3 C19.6,3 22,5.4 22,8.5 C22,12.3 18.6,15.4 13.4,20 Z">
+                                <Path.RenderTransform><ScaleTransform x:Name="HeartSize" /></Path.RenderTransform>
+                                <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Offset="0" Color="#FB7185" /><GradientStop Offset="1" Color="#E11D48" /></LinearGradientBrush></Path.Fill>
+                            </Path>
+                            <TextBlock Text="{DynamicResource Made_After}" Foreground="{DynamicResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{DynamicResource About_Name}" FontWeight="Bold" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                    <!-- The mark of the trade, where the card is empty -->
+                    <StackPanel x:Name="CodeMark" Grid.Row="1" Margin="0,0,26,20" HorizontalAlignment="Right" VerticalAlignment="Bottom" FlowDirection="LeftToRight" IsHitTestVisible="False">
+                        <Path Data="M16,4 L4,16 L16,28 M36,3 L28,29 M48,4 L60,16 L48,28" Width="64" Height="32" Stroke="{DynamicResource BrandFill}" StrokeThickness="4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" />
+                        <TextBlock Text="design(); build(); repeat();" FontFamily="Cascadia Mono, Consolas, Courier New" FontSize="12" Margin="0,7,0,0" Foreground="{DynamicResource TextFillColorSecondaryBrush}" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Button Style="{StaticResource CardButton}" Click="Files_Click" Margin="0,0,0,8" AutomationProperties.Name="{DynamicResource Settings_Files}">
+                <DockPanel>
+                    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Folder_20_Regular}" FontSize="20" Margin="0,0,18,0" Foreground="{DynamicResource IconInk}" />
+                    <Path DockPanel.Dock="Right" Data="M0,0 L4.5,4.5 L0,9" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                    <StackPanel><TextBlock Text="{DynamicResource Settings_Files}" FontWeight="SemiBold" /><TextBlock Style="{StaticResource Quiet}" FontSize="12" Text="{DynamicResource About_FilesHint}" TextWrapping="Wrap" /></StackPanel>
+                </DockPanel>
+            </Button>
+            <Button Style="{StaticResource CardButton}" Click="Parts_Click" AutomationProperties.Name="{DynamicResource About_Parts}">
+                <DockPanel>
+                    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Code_20_Regular}" FontSize="20" Margin="0,0,18,0" Foreground="{DynamicResource IconInk}" />
+                    <Path DockPanel.Dock="Right" Data="M0,0 L4.5,4.5 L0,9" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" />
+                    <StackPanel><TextBlock Text="{DynamicResource About_Parts}" FontWeight="SemiBold" /><TextBlock Style="{StaticResource Quiet}" FontSize="12" Text="{DynamicResource About_PartsHint}" TextWrapping="Wrap" /></StackPanel>
+                </DockPanel>
+            </Button>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

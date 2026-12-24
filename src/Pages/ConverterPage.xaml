@@ -1,0 +1,97 @@
+<UserControl x:Class="CrystalFolders.ConverterPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+             xmlns:app="clr-namespace:CrystalFolders">
+    <UserControl.Resources>
+        <Style x:Key="PictureItem" TargetType="ListBoxItem">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" Background="Transparent" CornerRadius="10" Padding="12,8" Margin="0,1"><ContentPresenter /></Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Hover}" /></Trigger>
+                            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource BrandSoft}" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <Grid Margin="28,18,28,24">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /></Grid.RowDefinitions>
+        <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="330" /></Grid.ColumnDefinitions>
+        <StackPanel Grid.ColumnSpan="2" Margin="0,0,0,14">
+            <TextBlock Text="{DynamicResource Nav_Converter}" Style="{StaticResource Title}" />
+            <TextBlock Style="{StaticResource Quiet}" FontSize="14" Text="{DynamicResource Converter_Subtitle}" Margin="0,2,0,0" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Border x:Name="DropCard" Grid.Row="1" Margin="0,0,16,0" Style="{StaticResource Card}" AllowDrop="True" DragEnter="Files_Drag" DragOver="Files_Drag" DragLeave="Files_DragLeave" Drop="Files_Drop">
+            <Grid Margin="8">
+                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition /></Grid.RowDefinitions>
+                <DockPanel x:Name="ListHead" Margin="12,8,8,8" LastChildFill="False">
+                    <TextBlock Style="{StaticResource Head}" Text="{DynamicResource Converter_List}" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Click="Add_Click" ToolTip="{DynamicResource Converter_Add}" AutomationProperties.Name="{DynamicResource Converter_Add}" Content="{DynamicResource Action_Add}" />
+                    <Button DockPanel.Dock="Right" Click="Clear_Click" Margin="0,0,8,0" Width="36" Height="34" Padding="0" Background="Transparent"
+                            ToolTip="{DynamicResource Folders_Clear}" AutomationProperties.Name="{DynamicResource Folders_Clear}">
+                        <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Delete_20_Regular}" FontSize="18" />
+                    </Button>
+                </DockPanel>
+                <ListBox x:Name="List" Grid.Row="1" ItemContainerStyle="{StaticResource PictureItem}" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionChanged="List_SelectionChanged">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Image Source="{Binding Preview}" Width="44" Height="44" FlowDirection="LeftToRight" />
+                                <Button DockPanel.Dock="Right" Click="Remove_Click" Width="34" Height="34" Padding="0" Background="Transparent"
+                                        ToolTip="{DynamicResource Folders_Remove}" AutomationProperties.Name="{DynamicResource Folders_Remove}">
+                                    <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Dismiss_20_Regular}" FontSize="16" />
+                                </Button>
+                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Margin="14,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <Grid x:Name="Empty" Grid.RowSpan="2" Background="Transparent">
+                    <Rectangle RadiusX="10" RadiusY="10" StrokeThickness="1.5" StrokeDashArray="5 4" Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}" Opacity="0.6" />
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="14,0">
+                        <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.ImageAdd_24_Regular}" FontSize="52" Foreground="{DynamicResource IconInk}" />
+                        <TextBlock Text="{DynamicResource Converter_DropTitle}" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,2" TextWrapping="Wrap" TextAlignment="Center" />
+                        <TextBlock Style="{StaticResource Quiet}" Text="{DynamicResource Converter_DropHint}" HorizontalAlignment="Center" Margin="0,0,0,16" TextWrapping="Wrap" TextAlignment="Center" />
+                        <Button Click="Add_Click" HorizontalAlignment="Center" Padding="20,0" Content="{DynamicResource Converter_Add}" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource Card}">
+            <Grid Margin="20">
+                <Grid.RowDefinitions><RowDefinition /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <!-- The sizes Windows shows -->
+                        <Border CornerRadius="12" Height="140" Background="{DynamicResource Inset}">
+                            <Grid>
+                                <ui:FontIcon x:Name="NoPicture" Icon="{x:Static ui:FluentSystemIcons.Image_24_Regular}" FontSize="44" Opacity="0.35" />
+                                <StackPanel x:Name="Samples" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center" FlowDirection="LeftToRight" />
+                            </Grid>
+                        </Border>
+                        <TextBlock Style="{StaticResource Head}" Text="{DynamicResource Converter_Fit}" Margin="0,16,0,2" />
+                        <RadioButton x:Name="Whole" GroupName="Fit" IsChecked="True" Checked="Options_Changed" Content="{DynamicResource Converter_Whole}" />
+                        <RadioButton x:Name="Fill" GroupName="Fit" Checked="Options_Changed" Content="{DynamicResource Converter_Fill}" />
+                        <TextBlock Style="{StaticResource Head}" Text="{DynamicResource Converter_Shape}" Margin="0,12,0,2" />
+                        <RadioButton x:Name="Square" GroupName="Shape" IsChecked="True" Checked="Options_Changed" Content="{DynamicResource Converter_Square}" />
+                        <RadioButton x:Name="Rounded" GroupName="Shape" Checked="Options_Changed" Content="{DynamicResource Converter_Rounded}" />
+                        <RadioButton x:Name="Circle" GroupName="Shape" Checked="Options_Changed" Content="{DynamicResource Converter_Circle}" />
+                    </StackPanel>
+                </ScrollViewer>
+                <StackPanel Grid.Row="1">
+                    <Button x:Name="LibraryButton" Style="{DynamicResource AccentButtonStyle}" Click="Library_Click" HorizontalAlignment="Stretch" Height="44" Margin="0,12,0,0" FontSize="15" FontWeight="SemiBold" Content="{DynamicResource Converter_ToLibrary}" />
+                    <Button x:Name="SaveButton" Click="Save_Click" HorizontalAlignment="Stretch" Height="38" Margin="0,8,0,0" Content="{DynamicResource Converter_Save}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

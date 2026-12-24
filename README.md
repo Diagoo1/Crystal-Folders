@@ -1,224 +1,148 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Crystal%20Folders/Assets/Logo.png" width="90" alt="Crystal Folders Logo"/>
+<img src="docs/images/banner.png" alt="Crystal Folders" width="460">
 
-# 🪟 Crystal Folders v3.0
+# Crystal Folders
 
-### A modern Windows application to customize and colorize your folder icons — rebuilt from the ground up.
+**Give every folder a look of its own.**
+A color, a symbol, letters, a picture or any icon, for one folder or hundreds at once, on every Windows from 7 to 11.
 
-[![Platform](https://img.shields.io/badge/platform-Windows-0078D7?style=for-the-badge&logo=windows)](https://github.com/Diagoo1/Crystal-Folders-V3.0)
-[![.NET](https://img.shields.io/badge/.NET-4.8-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com)
-[![MIT License](https://img.shields.io/badge/License-MIT-2b9348?style=for-the-badge)](LICENSE)
-[![Languages](https://img.shields.io/badge/5_Languages-EN_·_AR_·_ES_·_FR_·_RU-f39c12?style=for-the-badge)](README.md)
+<p><a href="README.md"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/lang-en-on.png" alt="English" height="32"></a><a href="README.ar.md"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/lang-ar-off.png" alt="العربية" height="32"></a></p>
+
+<p>
+  <a href="https://github.com/Diagoo1/Crystal-Folders/releases/latest/download/CrystalFolders-Setup.exe"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/get-setup-en.png" alt="Download setup" height="58"></a>
+  <a href="https://github.com/Diagoo1/Crystal-Folders/releases/latest/download/CrystalFolders.exe"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/get-portable-en.png" alt="Download the portable file" height="58"></a>
+</p>
+<p>
+  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/windows-en.png" alt="Windows 7, 8.1, 10 and 11" height="32">
+  <a href="https://github.com/Diagoo1/Crystal-Folders/releases/latest"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/release-en.png" alt="Latest release" height="32"></a>
+  <a href="https://github.com/Diagoo1/Crystal-Folders/releases"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/downloads-en.png" alt="Downloads" height="32"></a>
+  <br>
+  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/languages-en.png" alt="5 languages" height="32">
+  <a href="LICENSE"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/license-en.png" alt="MIT license" height="32"></a>
+</p>
 
 </div>
 
----
+<p align="center"><img src="docs/images/en/hero.jpg" alt="Crystal Folders" width="900"></p>
 
-## 📖 What is Crystal Folders?
+## What you get
 
-**Crystal Folders** lets you replace the icon of any Windows folder with a custom `.ico` file in seconds — including **batch operations** across hundreds of folders at once.
+| | |
+|---|---|
+| 📁 **Many folders at once** | Drop them in, choose a look and press Apply. With their subfolders if you like, or only the ones you mark. |
+| 🎨 **Colors and gradients** | Ready colors, any color of your own, or two that blend into each other. |
+| ⭐ **150 symbols** | In groups, with a search. Add your own by dropping pictures. |
+| 🔤 **Letters and emoji** | Write up to six letters on a folder, such as "2026", or put an emoji on it. |
+| 🗂️ **Eight folder shapes** | Classic, soft, flat, glass, sleek, open, full of papers, and night. |
+| 🖼️ **Pictures from inside** | An album gets its cover, a photo folder its first photo, a film folder a frame of a film. |
+| 💡 **Looks by name** | Suggests a look for folders such as "Photos" or "Invoices", in five languages, and learns your own words. |
+| 💾 **Drives too** | An icon and a name for a disk or a USB stick. |
+| 📚 **Icon library** | Your icons, ready ones and those of Windows, with a search. Takes icons out of EXE and DLL files too. |
+| 🔁 **Image to icon** | Turns PNG, JPG, BMP, GIF and TIFF files into sharp icons. |
+| ↩️ **Undo, always** | See before and after, and take back any change, also days later. |
+| 🖱️ **Right-click menu** | Change a folder straight from File Explorer. You turn it on in Settings. |
+| 📦 **Backup** | Your looks, symbols, icons and settings in one file. |
+| 🌍 **Five languages** | English, Arabic (right to left), Spanish, French and Russian. |
+| 🔄 **Updates** | Finds a new release here, checks its SHA-256 and installs it when you agree. |
 
-> ✨ **Version 3.0** is a complete architectural and visual overhaul featuring a rebuilt UI, multi-language engine, global transparency control, system tray with custom menu, built-in image-to-icon converter, smart toast notifications, and much more.
+## Install
 
----
+| File | For |
+|---|---|
+| **[CrystalFolders-Setup.exe](https://github.com/Diagoo1/Crystal-Folders/releases/latest/download/CrystalFolders-Setup.exe)** | A normal installation, for your account. No administrator needed. |
+| **[CrystalFolders.exe](https://github.com/Diagoo1/Crystal-Folders/releases/latest/download/CrystalFolders.exe)** | The whole program in one file. Put it where you like and open it. |
 
-## 🎯 Features at a Glance
+| You need | |
+|---|---|
+| **Windows** | 7 SP1, 8.1, 10 or 11 |
+| **.NET Framework** | 4.8. Windows 11 and an up-to-date Windows 10 have it; for older ones it is [at Microsoft](https://dotnet.microsoft.com/download/dotnet-framework/net48) |
 
-| Category | Features |
-|----------|----------|
-| **📁 Folder Management** | Batch icon customization, sub-folder support, drag & drop, multi-select browser |
-| **🎨 Icon Tools** | Built-in image to `.ico` converter (PNG, JPG, JPEG, BMP → 16–256px sizes) |
-| **⚙️ Settings** | Language selector, dark/light theme, global opacity, startup toggle, tray icon |
-| **🖱️ Context Menu** | Right-click any folder or image → direct access to features (auto-syncs when EXE moves) |
-| **🔔 Notifications** | Custom toast system (success, warning, error, info) with smooth animations |
-| **🌍 Multi-Language** | 5 languages: English, Arabic (RTL), Spanish, French, Russian |
-| **💾 Portable Mode** | Embeds icons inside folders — survives drive moves |
-| **🧹 Cache Cleaner** | One-click clear Windows icon cache + restart Explorer |
-| **🪟 Transparency** | Global opacity (30–100%) across all windows with fade animations |
-| **📋 Tray Integration** | Minimize to tray with custom WPF menu (hidden from Alt+Tab) |
+> **Windows may say "Windows protected your PC"**, because the files are not signed with a paid certificate. Check that you downloaded them from this page, then choose **More info → Run anyway**. The SHA-256 of each file is on the release page.
 
----
+**Coming from the old version?** If you turned on its right-click menu, turn it off there first. Then delete the old file. The icons of your folders stay as they are.
 
-## 🖼️ Screenshots
+## A look inside
 
-<div align="center">
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/1.png" width="45%" alt="Screenshot 1"/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/2.png" width="45%" alt="Screenshot 2"/>
-  <br/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/3.png" width="45%" alt="Screenshot 3"/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/4.png" width="45%" alt="Screenshot 4"/>
-  <br/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/5.png" width="45%" alt="Screenshot 5"/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/6.png" width="45%" alt="Screenshot 6"/>
-  <br/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/7.png" width="45%" alt="Screenshot 7"/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/8.png" width="45%" alt="Screenshot 8"/>
-  <br/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/9.png" width="45%" alt="Screenshot 9"/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/10.png" width="45%" alt="Screenshot 10"/>
-  <br/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/11.png" width="45%" alt="Screenshot 11"/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/12.png" width="45%" alt="Screenshot 12"/>
-  <br/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/13.png" width="45%" alt="Screenshot 13"/>
-  <img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders-V3.0/refs/heads/main/Screenshots/14.png" width="45%" alt="Screenshot 14"/>
-</div>
+| | |
+|---|---|
+| <img src="docs/images/en/folders.jpg" alt="Folders" width="100%"> | <img src="docs/images/en/suggest.jpg" alt="Looks by name" width="100%"> |
+| **Folders**: all of them in one list, with the look beside it | **Looks by name**: suggestions that wait for your yes |
+| <img src="docs/images/en/shapes.jpg" alt="Shapes" width="100%"> | <img src="docs/images/en/colors.jpg" alt="Gradients" width="100%"> |
+| **Shapes**: eight folders, in any color | **Gradients**: ready ones, or two colors of your own |
+| <img src="docs/images/en/letters.jpg" alt="Letters and emoji" width="100%"> | <img src="docs/images/en/inside.jpg" alt="Pictures from inside" width="100%"> |
+| **Letters and emoji**: a year, a name or a small picture | **Pictures from inside**: covers and photos on their own folders |
+| <img src="docs/images/en/library.jpg" alt="Icon library" width="100%"> | <img src="docs/images/en/compare.jpg" alt="Before and after" width="100%"> |
+| **Icon library**: ready icons, yours, and those of Windows | **Before and after**: see the result before anything changes |
+| <img src="docs/images/en/history.jpg" alt="History" width="100%"> | <img src="docs/images/en/themes.jpg" alt="Light and dark" width="100%"> |
+| **History**: every change, and the way back | **Light and dark**: follows Windows, or as you like |
 
----
+<p align="center"><a href="docs/images/en/README.md"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/screens-en.png" alt="See every screen" height="58"></a></p>
 
-## 🚀 Quick Start
+## Good to know
 
-### 📥 Download
-
-Download the latest version from the [Releases](https://github.com/Diagoo1/Crystal-Folders-V3.0/releases) page.
-
-### 💻 System Requirements
-
-- **OS:** Windows 7 / 8 / 10 / 11
-- **Framework:** .NET Framework 4.8 or higher
-- **Architecture:** x64 / x86 (AnyCPU)
-
-### 🛠️ Installation
-
-1. Download `CrystalFolders.exe` from Releases
-2. Run the executable — no installation required (portable)
-3. (Optional) Place it in a permanent location before enabling context menu integration
-
-### ⌨️ Command-Line Usage
-
-| Command | Description |
-|---------|-------------|
-| `CrystalFolders.exe --folder "C:\MyFolder"` | Open main window with folder pre-loaded |
-| `CrystalFolders.exe --convert "C:\image.png"` | Open converter with image pre-loaded |
-| `CrystalFolders.exe "C:\path"` | Auto-detects folder or image |
-
----
-
-## 🏗️ Architecture Overview
-
-### 🪟 Application Windows
-
-| Window | Purpose |
-|--------|---------|
-| **MainWindow** | Folder list, icon preview, batch apply/restore |
-| **Settings** | Language, theme, opacity, tray, startup, context menu |
-| **IconConverter** | Convert images to `.ico` (multi-resolution) |
-| **About** | Credits, GitHub, PayPal, email |
-| **TrayMenu** | Custom WPF popup menu for system tray |
-
-### ⚙️ Core Systems
-
-| System | Description |
-|--------|-------------|
-| **ThemeManager** | Light/dark theme switching + language (RTL support) |
-| **ToastManager** | Custom overlay notifications (stackable, animated) |
-| **TrayManager** | System tray icon with custom WPF menu |
-| **PipeServer** | Named pipe IPC for single-instance forwarding |
-| **ContextMenuHelper** | Windows shell integration with auto-sync |
-
----
-
-## 🌍 Language Support
-
-| Language | Code | RTL Support |
-|----------|------|-------------|
-| English | `en` | ❌ |
-| العربية (Arabic) | `ar` | ✅ |
-| Español (Spanish) | `es` | ❌ |
-| Français (French) | `fr` | ❌ |
-| Русский (Russian) | `ru` | ❌ |
-
----
-
-## 🔧 Registry Settings
-
-All settings are stored in:
-HKEY_CURRENT_USER\SOFTWARE\CrystalFolders
-
-text
-
-| Key | Type | Description |
-|-----|------|-------------|
-| `Language` | String | `en`, `ar`, `es`, `fr`, `ru` |
-| `DarkMode` | Boolean | Dark theme enabled |
-| `Opacity` | Integer | 30–100 (window transparency) |
-| `TrayEnabled` | Boolean | Show system tray icon |
-| `LastExePath` | String | Auto-sync path for context menu |
-
----
-
-## ❓ FAQ
+- **The old icon is still there?** File Explorer keeps icons in memory. Press F5 in the folder, or sign out and in again.
+- **Only some of the list:** click a folder to mark it, and Shift+click to mark up to there. With nothing marked, the look goes to all of them.
+- **Keys:** Ctrl+V adds the folders you copied in File Explorer, Ctrl+Enter applies the look, Ctrl+Z takes the last change back.
+- **Back to normal:** *Back to the Windows icon*, or undo the change in the history.
 
 <details>
-<summary><b>Why don't folder icons update immediately?</b></summary>
-Windows caches icons. Use the <b>Clear Icon Cache</b> button in the main window or restart File Explorer.
+<summary><b>Where icons and your data are kept</b></summary>
+
+| What | Where |
+|---|---|
+| Icon of a folder | Inside the folder, hidden, so it stays when you move the folder. You can turn this off. |
+| Icon of a disk in the computer | In your Windows account |
+| Icon of a USB stick | On the stick, in a small `autorun.inf` file. Unplug it and plug it in again to see it. |
+| Your looks, icons, history and settings | `%LocalAppData%\Crystal Folders` |
+
+If you turn off keeping icons inside the folders, those folders need the last place.
+
+Nothing is collected or sent. The program only asks GitHub whether there is a new version, and you can turn that off.
+
 </details>
 
-<details>
-<summary><b>Does it work on network drives?</b></summary>
-Yes, but you must enable <b>Portable Mode</b> so the icon file is copied inside the folder.
-</details>
+**[What's new, release by release →](CHANGELOG.md)**
 
-<details>
-<summary><b>Why does the context menu not appear?</b></summary>
-Go to Settings → enable <b>Right-click Context Menu</b> → click Apply Changes.
-</details>
+## Build
 
-<details>
-<summary><b>How do I restore default folder icons?</b></summary>
-Toggle <b>Restore Mode</b> in the main window and click <b>Apply Customization</b>.
-</details>
+With Visual Studio (.NET desktop tools), PowerShell 7 and [Inno Setup 6.7 or later](https://jrsoftware.org/isinfo.php):
 
----
+```powershell
+pwsh tools\build.ps1     # artifacts\CrystalFolders.exe
+pwsh tools\test.ps1      # the tests
+pwsh tools\release.ps1   # both files, in artifacts\release
+```
 
-## ☕ Support the Project
+The version is in `src/CrystalFolders.csproj`. To publish an update, use a higher one and attach both files, with the same names, to a release tagged `v` + version.
 
-> Did this project help you?
+## Project layout
 
-If you find Crystal Folders useful, please consider buying me a coffee to support continued development.
+| Path | What it is |
+|---|---|
+| `src/` | The program (C#, WPF, .NET Framework 4.8) |
+| `src/Engine/` | Folders, drives, icons, history, backup and updates |
+| `src/Pages/` | Library, image to icon, settings and about |
+| `src/Lang/` | One file per language |
+| `tests/` | The tests |
+| `installer/` · `tools/` | The setup script, and the scripts for builds, tests and pictures |
+| `docs/images/` | The pictures on this page (their folders are samples) |
 
-<div align="center">
-  <a href="https://ko-fi.com/diagoo1" target="_blank">
-    <img src="https://cdn.ko-fi.com/cdn/kofi3.png?v=3" height="50" alt="Buy Me a Coffee at ko-fi.com" />
-  </a>
-</div>
+## Support
 
----
+If Crystal Folders is useful to you, a ⭐ on GitHub or a coffee keeps it going.
 
-## 📜 Credits
+<p align="center">
+  <a href="https://paypal.me/Diagoo1"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/paypal-en.png" alt="PayPal" height="58"></a>
+  <a href="https://ko-fi.com/Diagoo1"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/kofi-en.png" alt="Ko-fi" height="58"></a>
+</p>
 
-| Role | Developer |
-|------|-----------|
-| 🏗️ **Original Creator (v1.x)** | [Génesis Toxical](https://github.com/genesistoxical) |
-| 🔨 **v2.0 Lead Developer** | [Tarek Sadek](https://github.com/Diagoo1) — New UI, Dark Mode, Icon Converter, Arabic support |
-| 🚀 **v3.0 Complete Rebuild** | [Tarek Sadek](https://github.com/Diagoo1) — Full redesign, Tray system, Toast engine, IPC, Transparency, 5-language support |
+## Credits
 
----
-
-## ⚖️ License
-MIT License
-
-Copyright © 2026–2027 Crystal Folders Project
-Maintained by Tarek Sadek
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files...
-
-text
-
-**Full license terms** → [LICENSE](LICENSE)
+- Interface: [iNKORE.UI.WPF.Modern](https://github.com/iNKORE-NET/UI.WPF.Modern) and [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons)
+- Font: [Sidra Pro](https://github.com/Orvana-Hotels/sidra-pro) (SIL OFL 1.1)
+- The idea comes from the original Crystal Folders (1.x) by [Génesis Toxical](https://github.com/genesistoxical)
+- License: [MIT](LICENSE) © 2026–2027 Tarek Sadek. The parts made by others are in [THIRD-PARTY.txt](THIRD-PARTY.txt)
 
 ---
-
-<div align="center">
-
-### ⭐ Show Your Support
-
-If you find Crystal Folders useful, please give it a star on GitHub!
-
-[![GitHub stars](https://img.shields.io/github/stars/Diagoo1/Crystal-Folders-V3.0?style=social)](https://github.com/Diagoo1/Crystal-Folders-V3.0/stargazers)
-
-**Made with ❤️ by Tarek Sadek**
-
-</div>
+<p align="center"><a href="https://github.com/Diagoo1"><img src="https://raw.githubusercontent.com/Diagoo1/Crystal-Folders/badges/signature-en.png" alt="Made with love by Tarek Sadek" height="58"></a></p>

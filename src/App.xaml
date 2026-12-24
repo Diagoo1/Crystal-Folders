@@ -1,0 +1,464 @@
+<Application x:Class="CrystalFolders.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.inkore.net/lib/ui/wpf/modern"
+             xmlns:app="clr-namespace:CrystalFolders">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemeResources />
+                <ui:XamlControlsResources />
+                <!-- The colours, made by Skin, and last the language: see App.SetLanguage -->
+                <ResourceDictionary />
+                <ResourceDictionary Source="Lang/en.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <!-- Nothing has a frame: a surface is told apart by its fill alone -->
+            <Style x:Key="Card" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="CornerRadius" Value="14" />
+            </Style>
+            <Style x:Key="Quiet" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorSecondaryBrush}" />
+                <Setter Property="FontSize" Value="13" />
+            </Style>
+            <Style x:Key="Head" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="15" />
+                <Setter Property="FontWeight" Value="Bold" />
+            </Style>
+            <Style x:Key="Title" TargetType="TextBlock">
+                <Setter Property="FontSize" Value="26" />
+                <Setter Property="FontWeight" Value="Bold" />
+            </Style>
+            <!-- Seen only when the keyboard is used, never after a click -->
+            <Style x:Key="FocusRing">
+                <Setter Property="Control.Template"><Setter.Value><ControlTemplate><app:Capsule Margin="-3" Radius="999" Stroke="{DynamicResource TextFillColorPrimaryBrush}" /></ControlTemplate></Setter.Value></Setter>
+            </Style>
+            <Style x:Key="FocusTile">
+                <Setter Property="Control.Template"><Setter.Value><ControlTemplate><app:Capsule Margin="-1" Radius="11" Stroke="{DynamicResource TextFillColorPrimaryBrush}" /></ControlTemplate></Setter.Value></Setter>
+            </Style>
+            <!-- Every button: a capsule that takes the colour of the program under the mouse and gives way when pressed -->
+            <Style TargetType="Button">
+                <Setter Property="Background" Value="{DynamicResource Inset}" />
+                <Setter Property="app:Skin.Over" Value="{DynamicResource BrandSoft}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="16,0" />
+                <Setter Property="MinHeight" Value="28" />
+                <Setter Property="Height" Value="34" />
+                <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Grid x:Name="All" Background="Transparent">
+                                <app:Capsule Fill="{TemplateBinding Background}" Radius="{TemplateBinding app:Skin.Radius}" />
+                                <app:Capsule x:Name="Light" Fill="{TemplateBinding app:Skin.Over}" Radius="{TemplateBinding app:Skin.Radius}" Opacity="0" />
+                                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" RecognizesAccessKey="True" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsPressed" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0:0:0.05" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="All" Property="Opacity" Value="0.42" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Background" Value="{DynamicResource BrandFill}" />
+                <Setter Property="app:Skin.Over" Value="#30FFFFFF" />
+                <Setter Property="Foreground" Value="{DynamicResource OnBrand}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Style.Triggers><Trigger Property="IsEnabled" Value="False"><Setter Property="Background" Value="{DynamicResource Line}" /><Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" /></Trigger></Style.Triggers>
+            </Style>
+            <Style x:Key="PlainButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Background" Value="Transparent" />
+            </Style>
+            <!-- A whole card that is pressed -->
+            <Style x:Key="CardButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundFillColorDefaultBrush}" />
+                <Setter Property="app:Skin.Over" Value="{DynamicResource Hover}" />
+                <Setter Property="app:Skin.Radius" Value="14" />
+                <Setter Property="Height" Value="Auto" />
+                <Setter Property="Padding" Value="22,14" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusTile}" />
+            </Style>
+            <!-- A colour to choose. The sizes are multiples of four: whole pixels also at 125, 150 and 175 %, so the ring stays in the middle -->
+            <Style x:Key="ColorTile" TargetType="ToggleButton">
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <app:ColorDot x:Name="Dot" Fill="{TemplateBinding Background}" Ink="#0B1B26" Radius="{TemplateBinding app:Skin.Radius}" FlowDirection="LeftToRight" />
+                            <ControlTemplate.Triggers><Trigger Property="IsChecked" Value="True"><Setter TargetName="Dot" Property="IsChosen" Value="True" /></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dot" Property="IsNear" Value="True" /></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Dot" Property="IsNear" Value="True" /></Trigger><Trigger Property="IsPressed" Value="True"><Setter TargetName="Dot" Property="IsPressed" Value="True" /></Trigger></ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- A list whose mark slides -->
+            <Style TargetType="app:SlideList">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Thumb" Value="{DynamicResource BrandSoft}" />
+                <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></Setter.Value></Setter>
+                <Setter Property="ItemContainerStyle" Value="{DynamicResource PillItem}" />
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="app:SlideList">
+                            <Grid>
+                                <app:Capsule Fill="{TemplateBinding Background}" />
+                                <Grid Margin="{TemplateBinding Padding}">
+                                    <Canvas IsHitTestVisible="False">
+                                        <Grid x:Name="Mark" Opacity="0">
+                                            <app:Capsule Fill="{TemplateBinding Thumb}" Radius="{TemplateBinding app:Skin.Radius}" />
+                                            <app:Capsule Width="3" Height="16" HorizontalAlignment="Left" Fill="{DynamicResource BrandFill}" Visibility="{TemplateBinding Edge}" />
+                                        </Grid>
+                                    </Canvas>
+                                    <ItemsPresenter />
+                                </Grid>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Tabs" TargetType="app:SlideList" BasedOn="{StaticResource {x:Type app:SlideList}}">
+                <Setter Property="Background" Value="{DynamicResource Inset}" />
+                <Setter Property="Padding" Value="2,5" />
+                <Setter Property="HorizontalAlignment" Value="Left" />
+            </Style>
+            <Style x:Key="PillItem" TargetType="ListBoxItem">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Margin" Value="3,0" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Grid x:Name="All" Height="34" Background="Transparent">
+                                <app:Capsule x:Name="Light" Fill="{DynamicResource Hover}" Opacity="0" />
+                                <StackPanel Orientation="Horizontal" Margin="16,0" HorizontalAlignment="Center">
+                                    <ui:FontIcon x:Name="Sign" Icon="{Binding Icon}" FontSize="17" Margin="0,0,9,0" Foreground="{TemplateBinding Foreground}" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" />
+                                </StackPanel>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <DataTrigger Binding="{Binding Icon}" Value="{x:Null}"><Setter TargetName="Sign" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsMouseCaptured" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0:0:0.05" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Light" Property="Visibility" Value="Hidden" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- The menu: every entry keeps its place, open or closed; only the texts go -->
+            <Style x:Key="SideItem" TargetType="app:NavItem">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="ToolTip" Value="{Binding Content, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="ToolTipService.Placement" Value="Right" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusTile}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="app:NavItem">
+                            <Grid x:Name="All" Height="44" Background="Transparent" ClipToBounds="True">
+                                <app:Capsule x:Name="Light" Radius="8" Fill="{DynamicResource Hover}" Opacity="0" />
+                                <Canvas>
+                                    <Grid Width="56" Height="44"><ui:FontIcon Icon="{TemplateBinding Icon}" FontSize="23" Foreground="{TemplateBinding Foreground}" /></Grid>
+                                    <Grid Canvas.Left="60" Height="44"><TextBlock Text="{TemplateBinding Content}" FontSize="14.5" VerticalAlignment="Center" Foreground="{TemplateBinding Foreground}" /></Grid>
+                                </Canvas>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsMouseCaptured" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0:0:0.05" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Light" Property="Visibility" Value="Hidden" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="app:NavHead">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="IsHitTestVisible" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="app:NavHead">
+                            <Grid Height="32" ClipToBounds="True">
+                                <Canvas><Grid Canvas.Left="16" Height="32"><TextBlock x:Name="Text" Text="{TemplateBinding Content}" FontSize="12" Opacity="0" VerticalAlignment="Center" Foreground="{DynamicResource TextFillColorSecondaryBrush}" /></Grid></Canvas>
+                                <Rectangle x:Name="Dash" Width="24" Height="1" Margin="16,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0.18" Fill="{DynamicResource TextFillColorPrimaryBrush}" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsOpen" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Text" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Text" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsOpen" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Dash" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Dash" Storyboard.TargetProperty="Opacity" To="0.18" Duration="0:0:0.16" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SwatchItem" TargetType="ListBoxItem">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                <Setter Property="ToolTip" Value="{Binding Name}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <app:ColorDot x:Name="Dot" Width="36" Height="36" Margin="0,2" FlowDirection="LeftToRight">
+                                <app:ColorDot.Fill><Binding Path="Fill" Mode="OneTime" /></app:ColorDot.Fill>
+                                <app:ColorDot.Ink><SolidColorBrush Color="{Binding Ink}" /></app:ColorDot.Ink>
+                            </app:ColorDot>
+                            <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Dot" Property="IsChosen" Value="True" /></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dot" Property="IsNear" Value="True" /></Trigger><Trigger Property="IsMouseCaptured" Value="True"><Setter TargetName="Dot" Property="IsPressed" Value="True" /></Trigger></ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SmallSwatch" TargetType="ListBoxItem">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                <Setter Property="ToolTip" Value="{Binding Name}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <app:ColorDot x:Name="Dot" Width="28" Height="28" Margin="0,0,2,0" FlowDirection="LeftToRight">
+                                <app:ColorDot.Fill><Binding Path="Fill" Mode="OneTime" /></app:ColorDot.Fill>
+                                <app:ColorDot.Ink><SolidColorBrush Color="{Binding Ink}" /></app:ColorDot.Ink>
+                            </app:ColorDot>
+                            <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="Dot" Property="IsChosen" Value="True" /></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Dot" Property="IsNear" Value="True" /></Trigger><Trigger Property="IsMouseCaptured" Value="True"><Setter TargetName="Dot" Property="IsPressed" Value="True" /></Trigger></ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SymbolItem" TargetType="ListBoxItem">
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                <Setter Property="ToolTip" Value="{Binding Name}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Grid x:Name="All" Width="36" Height="36" Margin="0,2">
+                                <app:Capsule Radius="10" Fill="{DynamicResource Inset}" />
+                                <app:Capsule x:Name="Light" Radius="10" Fill="{DynamicResource Hover}" Opacity="0" />
+                                <app:Capsule x:Name="Fill" Radius="10" Fill="{DynamicResource BrandMark}" Opacity="0" />
+                                <TextBlock Text="{Binding Tile}" FontFamily="{Binding Font}" FontSize="19" Foreground="{TemplateBinding Foreground}" FlowDirection="LeftToRight" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <app:SignArt Text="{Binding Words}" Ink="{TemplateBinding Foreground}" Margin="6" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsMouseCaptured" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="0.7" Duration="0:0:0.05" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="All" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- One of several: a ring, and a dot that grows in its middle -->
+            <Style TargetType="RadioButton">
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+                <Setter Property="MinHeight" Value="32" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusTile}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RadioButton">
+                            <Grid x:Name="All" Background="Transparent">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                                <Grid Width="20" Height="20" VerticalAlignment="Center">
+                                    <Ellipse Fill="{DynamicResource Inset}" />
+                                    <Ellipse x:Name="Light" Fill="{DynamicResource BrandSoft}" Opacity="0" />
+                                    <Ellipse Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.6" Opacity="0.7" />
+                                    <Ellipse x:Name="Ring" Stroke="{DynamicResource Brand}" StrokeThickness="2" Opacity="0" />
+                                    <Ellipse x:Name="Dot" Margin="5" Fill="{DynamicResource Brand}" Opacity="0" RenderTransformOrigin="0.5,0.5"><Ellipse.RenderTransform><ScaleTransform x:Name="DotSize" ScaleX="0.3" ScaleY="0.3" /></Ellipse.RenderTransform></Ellipse>
+                                </Grid>
+                                <ContentPresenter Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1"></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsChecked" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Dot" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="DotSize" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.18"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="DotSize" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.18"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Ring" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="Dot" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="DotSize" Storyboard.TargetProperty="ScaleX" To="0.3" Duration="0:0:0.14"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation><DoubleAnimation Storyboard.TargetName="DotSize" Storyboard.TargetProperty="ScaleY" To="0.3" Duration="0:0:0.14"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="All" Property="Opacity" Value="0.42" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- A list whose scroll bar has a strip of its own beside the rows and never covers them -->
+            <Style x:Key="SlimBar" TargetType="ScrollBar">
+                <Setter Property="Width" Value="12" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ScrollBar">
+                            <Grid Background="Transparent">
+                                <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,4">
+                                    <Track.Thumb>
+                                        <Thumb MinHeight="28">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Grid Background="Transparent"><app:Capsule x:Name="Grip" Width="4" HorizontalAlignment="Center" Fill="{DynamicResource TextFillColorSecondaryBrush}" Opacity="0.45" /></Grid>
+                                                    <ControlTemplate.Triggers>
+                                                        <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Grip" Storyboard.TargetProperty="Opacity" To="0.9" Duration="0:0:0.1"></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Grip" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0:0:0.2"></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                                    </ControlTemplate.Triggers>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <ControlTemplate x:Key="SlimScroll" TargetType="ScrollViewer">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" CanContentScroll="{TemplateBinding CanContentScroll}" />
+                    <ScrollBar x:Name="PART_VerticalScrollBar" Grid.Column="1" Style="{StaticResource SlimBar}" Orientation="Vertical" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}" Value="{Binding VerticalOffset, Mode=OneWay, RelativeSource={RelativeSource TemplatedParent}}" />
+                </Grid>
+            </ControlTemplate>
+            <Style x:Key="SlimList" TargetType="ListBox">
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBox">
+                            <ScrollViewer Focusable="False" Template="{StaticResource SlimScroll}" CanContentScroll="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><ItemsPresenter /></ScrollViewer>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <!-- Lists that open: under the search and under a choice -->
+            <Style x:Key="ListRow" TargetType="ListBoxItem">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ListBoxItem">
+                            <Grid MinHeight="38" Margin="0,1" Background="Transparent">
+                                <app:Capsule x:Name="Light" Radius="10" Fill="{DynamicResource Hover}" Opacity="0" />
+                                <app:Capsule x:Name="Fill" Radius="10" Fill="{DynamicResource BrandSoft}" Opacity="0" />
+                                <DockPanel Margin="12,0">
+                                    <ui:FontIcon Icon="{Binding Icon}" FontSize="17" Foreground="{DynamicResource IconInk}" />
+                                    <TextBlock DockPanel.Dock="Right" Style="{StaticResource Quiet}" FontSize="12" Text="{Binding Place}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.06" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsSelected" Value="True"><Setter TargetName="Fill" Property="Opacity" Value="1" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ChoiceRow" TargetType="ComboBoxItem">
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBoxItem">
+                            <Grid Height="36" Margin="0,2" Background="Transparent">
+                                <app:Capsule x:Name="Light" Radius="10" Fill="{DynamicResource Hover}" Opacity="0" />
+                                <ContentPresenter x:Name="Name" Margin="14,0,38,0" VerticalAlignment="Center" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsHighlighted" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.08"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style TargetType="ComboBox">
+                <Setter Property="Height" Value="36" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+                <Setter Property="ItemContainerStyle" Value="{StaticResource ChoiceRow}" />
+                <Setter Property="ItemsPanel"><Setter.Value><ItemsPanelTemplate><StackPanel /></ItemsPanelTemplate></Setter.Value></Setter>
+                <Setter Property="app:Drop.On" Value="True" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource FocusTile}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="MaxDropDownHeight" Value="340" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ComboBox">
+                            <Grid x:Name="All">
+                                <app:Capsule Radius="10" Fill="{DynamicResource Inset}" />
+                                <app:Capsule x:Name="Light" Radius="10" Fill="{DynamicResource BrandSoft}" Opacity="0" />
+                                <ToggleButton Style="{x:Null}" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Focusable="False" ClickMode="Press" IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                                    <ToggleButton.Template><ControlTemplate TargetType="ToggleButton"><Rectangle Fill="Transparent" /></ControlTemplate></ToggleButton.Template>
+                                </ToggleButton>
+                                <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="14,0,38,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                <Path x:Name="Arrow" Data="M0,0 L4.5,4.5 L9,0" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0" IsHitTestVisible="False" />
+                                <!-- See Drop: the list unrolls from the row that lies on the field -->
+                                <Popup x:Name="List" AllowsTransparency="True" Focusable="False" PopupAnimation="None" Placement="Custom">
+                                    <Grid><Grid Margin="18">
+                                        <app:Unroll x:Name="Ground" Fill="{DynamicResource PopGround}"><app:Unroll.Effect><DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.32" /></app:Unroll.Effect></app:Unroll>
+                                        <Grid x:Name="Rows"><Grid Margin="6">
+                                            <ScrollViewer x:Name="Scroll" Template="{StaticResource SlimScroll}" MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                                <Grid>
+                                                    <Canvas IsHitTestVisible="False"><Grid x:Name="Mark" Canvas.Top="0" Height="40" Width="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Canvas}}">
+                                                        <app:Capsule Margin="0,2" Radius="10" Fill="{DynamicResource BrandSoft}" />
+                                                        <app:Capsule Width="3" Height="16" HorizontalAlignment="Left" Fill="{DynamicResource BrandFill}" />
+                                                    </Grid></Canvas>
+                                                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                                                </Grid>
+                                            </ScrollViewer>
+                                            <Grid x:Name="Turning" Height="40" VerticalAlignment="Top" IsHitTestVisible="False"><Path x:Name="Arrow2" Data="M0,0 L4.5,4.5 L9,0" Stroke="{DynamicResource TextFillColorSecondaryBrush}" StrokeThickness="1.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,15,0" /></Grid>
+                                        </Grid></Grid>
+                                    </Grid></Grid>
+                                </Popup>
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="All" Property="Opacity" Value="0.42" /></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="Field" TargetType="TextBox">
+                <Setter Property="Height" Value="38" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="CaretBrush" Value="{DynamicResource TextFillColorPrimaryBrush}" />
+                <Setter Property="SelectionBrush" Value="{DynamicResource Brand}" />
+                <Setter Property="FontFamily" Value="{DynamicResource AppFont}" />
+                <Setter Property="Padding" Value="14,0" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+                <Setter Property="ContextMenu" Value="{DynamicResource TextControlContextMenu}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="TextBox">
+                            <Grid Background="Transparent" Cursor="IBeam">
+                                <app:Capsule Radius="{TemplateBinding app:Skin.Radius}" Fill="{DynamicResource Inset}" />
+                                <app:Capsule x:Name="Light" Radius="{TemplateBinding app:Skin.Radius}" Fill="{DynamicResource Hover}" Opacity="0" />
+                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                            </Grid>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True"><Trigger.EnterActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.1" /></Storyboard></BeginStoryboard></Trigger.EnterActions><Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Light" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" /></Storyboard></BeginStoryboard></Trigger.ExitActions></Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <CornerRadius x:Key="OverlayCornerRadius">16</CornerRadius>
+            <FontFamily x:Key="AppFont">pack://application:,,,/Fonts/#Sidra Pro</FontFamily>
+            <FontFamily x:Key="ContentControlThemeFontFamily">pack://application:,,,/Fonts/#Sidra Pro</FontFamily>
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>
