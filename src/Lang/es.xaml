@@ -502,4 +502,8 @@
     <s:String x:Key="Folders_Ignored">Estas carpetas se quedan como están</s:String>
     <s:String x:Key="Folders_IgnoredHint">No se preguntará de nuevo. La reparación sigue en el menú de cada carpeta (⋯).</s:String>
     <s:String x:Key="Folders_RepairLook">Reparar el estilo anterior</s:String>
+    <s:String x:Key="Folders_Pin">Conservar este icono en la carpeta</s:String>
+    <s:String x:Key="Folders_PinMarked">Conservar los iconos de las marcadas ({0})</s:String>
+    <s:String x:Key="Done_Pinned">Carpetas que ya conservan su icono: {0}</s:String>
+    <s:String x:Key="History_Pinned">Icono conservado en la carpeta</s:String>
 </ResourceDictionary>

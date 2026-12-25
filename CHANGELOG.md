@@ -2,6 +2,9 @@
 
 [Back](README.md) · [عربي](CHANGELOG.ar.md)
 
+## 1.2
+- **Keep the icon in the folder:** an icon that was chosen in Windows is only a pointer to a file elsewhere, and may change or go with it. One press in the menu of the folder keeps the same icon inside it; for all marked folders at once, each its own.
+
 ## 1.1
 - **Repair of a look:** a folder that was copied, or came back from a backup, may still have its look and not show it. The program notices it, whoever made the look, and brings it back with one press. Or ignore it: those folders are not offered again.
 - **Nothing left lying about:** a new look, or the Windows icon, also hides the icon file another program left in the folder.

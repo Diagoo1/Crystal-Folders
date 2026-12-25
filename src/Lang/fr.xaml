@@ -502,4 +502,8 @@
     <s:String x:Key="Folders_Ignored">Ces dossiers restent tels quels</s:String>
     <s:String x:Key="Folders_IgnoredHint">La question ne sera plus posée. La réparation reste dans le menu de chaque dossier (⋯).</s:String>
     <s:String x:Key="Folders_RepairLook">Réparer l’ancien style</s:String>
+    <s:String x:Key="Folders_Pin">Garder cette icône dans le dossier</s:String>
+    <s:String x:Key="Folders_PinMarked">Garder les icônes des dossiers cochés ({0})</s:String>
+    <s:String x:Key="Done_Pinned">Dossiers qui gardent leur icône : {0}</s:String>
+    <s:String x:Key="History_Pinned">Icône gardée dans le dossier</s:String>
 </ResourceDictionary>

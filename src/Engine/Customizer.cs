@@ -162,6 +162,32 @@ namespace CrystalFolders.Engine
             return shown && Equal(right, bytes) ? LookState.Fine : LookState.Repairable;
         }
 
+        /// <summary>The look shows, but its icon lies elsewhere: in Windows, in a program, or in another folder. It would be lost with that file, or change with it.</summary>
+        public bool CanPin(string folder)
+        {
+            try
+            {
+                if (Drives.Is(folder) || IniNow(folder).Icon is not { } icon || StateOf(folder) != LookState.Fine || !Exists(folder, icon)) return false;
+                var path = Path.Combine(folder, Environment.ExpandEnvironmentVariables(icon));
+                return !(File.Exists(path) && Under(Path.GetFullPath(path), Path.GetFullPath(folder)));
+            }
+            catch (Exception e) when (Expected(e)) { return false; }
+        }
+
+        /// <summary>Keeps in each folder the icon it has now, the same picture in all its sizes.</summary>
+        public Outcome Pin(IReadOnlyList<string> folders, string symbol = "", IProgress<int>? progress = null, CancellationToken stop = default)
+        {
+            Directory.CreateDirectory(_icons);
+            return Run(OperationKind.Pin, "", symbol, folders, progress, stop, (folder, old) =>
+            {
+                if (!CanPin(folder)) return null;
+                if (FolderIcon.Read(folder) is not { Length: > 4 } icon || icon[0] != 0 || icon[1] != 0 || icon[2] != 1 || icon[3] != 0) throw new IOException("The icon cannot be read.");
+                var name = NameOf(icon);
+                if (!File.Exists(StoredIcon(name))) WriteWhole(StoredIcon(name), icon, FileAttributes.Normal);
+                return WithIcon(folder, old, name, true);
+            });
+        }
+
         private static string NameIn(string icon) => icon.Substring(icon.LastIndexOfAny(new[] { '\\', '/' }) + 1);
 
         // Only a name: in the folder itself, or in the folder of Windows

@@ -32,7 +32,7 @@ namespace CrystalFolders
         public Color? Second { get; }
         public string Glyph { get; }
         public FontFamily? Font { get; }
-        public string Title => App.Text(Operation.Kind == OperationKind.Apply ? "History_Applied" : Operation.Kind == OperationKind.Note ? "History_Noted" : Operation.Kind == OperationKind.Name ? "History_Named" : Operation.Kind == OperationKind.Repair ? "History_Repaired" : "History_Reset");
+        public string Title => App.Text(Operation.Kind == OperationKind.Apply ? "History_Applied" : Operation.Kind == OperationKind.Note ? "History_Noted" : Operation.Kind == OperationKind.Name ? "History_Named" : Operation.Kind == OperationKind.Repair ? "History_Repaired" : Operation.Kind == OperationKind.Pin ? "History_Pinned" : "History_Reset");
         public string Details => string.Format(App.Text("History_Details"), Operation.When.ToString("yyyy/MM/dd  HH:mm"), Operation.Count);
         public string Folder => Operation.FirstFolder;
         public double Strength => Operation.Undone ? 0.55 : 1;

@@ -502,4 +502,8 @@
     <s:String x:Key="Folders_Ignored">These folders stay as they are</s:String>
     <s:String x:Key="Folders_IgnoredHint">You are not asked again. The repair is still in the menu of each folder (⋯).</s:String>
     <s:String x:Key="Folders_RepairLook">Repair the old look</s:String>
+    <s:String x:Key="Folders_Pin">Keep this icon in the folder</s:String>
+    <s:String x:Key="Folders_PinMarked">Keep the icons of the marked in them ({0})</s:String>
+    <s:String x:Key="Done_Pinned">Folders that keep their icon now: {0}</s:String>
+    <s:String x:Key="History_Pinned">Icon kept in the folder</s:String>
 </ResourceDictionary>

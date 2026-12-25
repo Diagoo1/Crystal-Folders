@@ -207,6 +207,52 @@ public class EngineTests : IDisposable
     }
 
     [Fact]
+    public void Pin_keeps_the_icon_each_folder_has_now_and_undo_takes_it_back()
+    {
+        string Given(string name, string resource)
+        {
+            var f = Copied(name, "[.ShellClassInfo]\r\nIconResource=" + resource + "\r\nInfoTip=x\r\n", icon: false);
+            File.SetAttributes(Ini(f), FileAttributes.Hidden | FileAttributes.System);
+            File.SetAttributes(f, FileAttributes.ReadOnly);
+            return f;
+        }
+        var mine = Path.Combine(Folder("elsewhere"), "mine.ico");
+        File.WriteAllBytes(mine, Red);
+        var all = new[] { Given("windows", "%SystemRoot%\\system32\\imageres.dll,-108"), Given("shell", "%SystemRoot%\\System32\\SHELL32.dll,43"), Given("other", mine + ",0") };
+        var start = all.Select(f => File.ReadAllBytes(Ini(f))).ToArray();
+        var icons = all.Select(f => FolderIcon.Read(f)!).ToArray();
+        Assert.All(all, f => Assert.True(_engine.CanPin(f)));
+        Assert.Equal(3, _engine.Pin(all).Changed);
+        File.Delete(mine);
+        for (var i = 0; i < all.Length; i++)
+        {
+            Assert.False(_engine.CanPin(all[i]));
+            Assert.Equal(icons[i], FolderIcon.Read(all[i]));
+            Assert.Equal(icons[i], File.ReadAllBytes(Path.Combine(all[i], Read(all[i]).Icon!)));
+            Assert.Equal("x", Read(all[i]).Note);
+        }
+        Assert.Equal(3, icons.Select(Convert.ToBase64String).Distinct().Count());
+        Assert.Equal(3, _engine.Pin(all).AlreadyRight);
+        Assert.Equal(3, _engine.Undo(_engine.Journal.List().Single()).Changed);
+        Assert.Equal(start, all.Select(f => File.ReadAllBytes(Ini(f))));
+        Assert.All(all, f => Assert.Equal(new[] { "desktop.ini" }, Files(f)));
+    }
+
+    [Fact]
+    public void Only_an_icon_from_elsewhere_is_offered_to_be_kept()
+    {
+        Assert.False(_engine.CanPin(Folder("plain")));
+        Assert.False(_engine.CanPin(Copied("broken")));
+        var f = Folder("ours");
+        Apply(f, Blue);
+        Assert.False(_engine.CanPin(f));
+        Apply(f, Blue, inside: false);
+        Assert.True(_engine.CanPin(f));
+        Assert.Equal(1, _engine.Pin(new[] { f }).Changed);
+        Assert.Equal(new[] { "desktop.ini", Customizer.NameInside(Customizer.NameOf(Blue)) }, Files(f));
+    }
+
+    [Fact]
     public void A_program_that_lends_its_icon_stays_in_sight()
     {
         var f = Copied("tool", "[.ShellClassInfo]\r\nIconResource=tool.exe,0\r\n", icon: false);

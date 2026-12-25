@@ -502,4 +502,8 @@
     <s:String x:Key="Folders_Ignored">الفولدرات دي هتفضل زي ما هي</s:String>
     <s:String x:Key="Folders_IgnoredHint">مش هنعرض إصلاحها تاني. لو احتجته، هتلاقيه في قائمة كل فولدر (⋯).</s:String>
     <s:String x:Key="Folders_RepairLook">إصلاح الشكل القديم</s:String>
+    <s:String x:Key="Folders_Pin">تثبيت الأيقونة الحالية</s:String>
+    <s:String x:Key="Folders_PinMarked">تثبيت أيقونات المحدد ({0})</s:String>
+    <s:String x:Key="Done_Pinned">الفولدرات اللي أيقونتها اتثبتت: {0}</s:String>
+    <s:String x:Key="History_Pinned">تثبيت الأيقونة</s:String>
 </ResourceDictionary>

@@ -9,7 +9,7 @@ using System.Text;
 
 namespace CrystalFolders.Engine
 {
-    public enum OperationKind { Apply, Reset, Note, Name, Repair }
+    public enum OperationKind { Apply, Reset, Note, Name, Repair, Pin }
 
     /// <summary>One press of "Apply" or "Reset": what it was, and below it a line for each folder.</summary>
     [DataContract]

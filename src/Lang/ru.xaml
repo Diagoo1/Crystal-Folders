@@ -502,4 +502,8 @@
     <s:String x:Key="Folders_Ignored">Эти папки останутся как есть</s:String>
     <s:String x:Key="Folders_IgnoredHint">Больше не спросим. Исправление остаётся в меню каждой папки (⋯).</s:String>
     <s:String x:Key="Folders_RepairLook">Исправить прежний стиль</s:String>
+    <s:String x:Key="Folders_Pin">Сохранить этот значок в папке</s:String>
+    <s:String x:Key="Folders_PinMarked">Сохранить значки отмеченных папок ({0})</s:String>
+    <s:String x:Key="Done_Pinned">Папок, сохранивших свой значок: {0}</s:String>
+    <s:String x:Key="History_Pinned">Значок сохранён в папке</s:String>
 </ResourceDictionary>

@@ -44,6 +44,7 @@ A color, a symbol, letters, a picture or any icon, for one folder or hundreds at
 | 🔁 **Image to icon** | Turns PNG, JPG, BMP, GIF and TIFF files into sharp icons. |
 | ↩️ **Undo, always** | See before and after, and take back any change, also days later. |
 | 🔧 **Repair** | A folder lost its look after a copy or a new Windows? It is noticed, and comes back with one press, whichever program made it. |
+| 📌 **Keep an icon** | An icon chosen in Windows may change or go with Windows. One press keeps the same one inside the folder. |
 | 🖱️ **Right-click menu** | Change a folder straight from File Explorer. You turn it on in Settings. |
 | 📦 **Backup** | Your looks, symbols, icons and settings in one file. |
 | 🌍 **Five languages** | English, Arabic (right to left), Spanish, French and Russian. |

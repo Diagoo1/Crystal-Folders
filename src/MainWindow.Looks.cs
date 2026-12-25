@@ -64,14 +64,15 @@ namespace CrystalFolders
         {
             var has = Customizer.HasIcon(folder.Path);
             var list = new System.Windows.Controls.StackPanel { MinWidth = 210 };
-            void Entry(string key, iNKORE.UI.WPF.Modern.Common.IconKeys.FontIconData icon, bool can, Action act)
+            void Entry(string key, iNKORE.UI.WPF.Modern.Common.IconKeys.FontIconData icon, bool can, Action act, int count = 0)
             {
+                var text = string.Format(App.Text(key), count);
                 var sign = new FontIcon { Icon = icon, FontSize = 17, Margin = new Thickness(0, 0, 12, 0) };
-                var line = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Children = { sign, new System.Windows.Controls.TextBlock { Text = App.Text(key), VerticalAlignment = VerticalAlignment.Center } } };
+                var line = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, Children = { sign, new System.Windows.Controls.TextBlock { Text = text, VerticalAlignment = VerticalAlignment.Center } } };
                 var entry = new System.Windows.Controls.Button { Content = line, Height = 36, Padding = new Thickness(12, 0, 16, 0), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Left, IsEnabled = can };
                 entry.SetResourceReference(StyleProperty, "PlainButton");
                 Skin.SetRadius(entry, 10);
-                System.Windows.Automation.AutomationProperties.SetName(entry, App.Text(key));
+                System.Windows.Automation.AutomationProperties.SetName(entry, text);
                 entry.Click += (_, _) => { _row.Hide(); act(); };
                 list.Children.Add(entry);
             }
@@ -85,6 +86,17 @@ namespace CrystalFolders
                 var one = new[] { folder.Path };
                 if (await Work(1, (progress, stop) => _engine.Repair(one, progress, stop)) is { } outcome) ShowOutcome(outcome, "Done_Repaired");
             });
+            // For all that are marked, if this one is among them; each keeps its own
+            var marked = Marked;
+            var pins = (marked.Contains(folder) ? marked.Select(f => f.Path) : new[] { folder.Path }).Where(_engine.CanPin).ToList();
+            if (pins.Count > 0) Entry(marked.Contains(folder) && marked.Count > 1 ? "Folders_PinMarked" : "Folders_Pin", iNKORE.UI.WPF.Modern.Common.IconKeys.FluentSystemIcons.Pin_20_Regular, true, async () =>
+            {
+                if (_work != null) return;
+                var symbol = "Document";
+                try { if (FolderIcon.Read(pins[0]) is { } icon) symbol = OwnMark + Customizer.NameOf(icon); }
+                catch (Exception error) when (Pictures.Unreadable(error)) { } // the outcome tells it
+                if (await Work(pins.Count, (progress, stop) => _engine.Pin(pins, symbol, progress, stop)) is { } outcome) ShowOutcome(outcome, "Done_Pinned");
+            }, pins.Count);
             Entry("Look_Reset", iNKORE.UI.WPF.Modern.Common.IconKeys.FluentSystemIcons.ArrowReset_20_Regular, has, async () =>
             {
                 if (_work != null) return;
