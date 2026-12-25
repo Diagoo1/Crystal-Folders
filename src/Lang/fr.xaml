@@ -482,4 +482,24 @@
     <s:String x:Key="Library_Search">Chercher une icône</s:String>
     <s:String x:Key="Library_NoMatch">Aucune icône de ce nom</s:String>
     <s:String x:Key="Look_PictureShort">Image</s:String>
+    <s:String x:Key="Folders_Broken">Dossiers dont le style ne s’affiche pas : {0}</s:String>
+    <s:String x:Key="Folders_Lost">Dossiers dont le fichier d’icône manque : {0}</s:String>
+    <s:String x:Key="Folders_LostHint">Ces dossiers utilisent une icône qui n’existe plus : l’ancien style ne peut pas revenir. Donnez-leur un nouveau style ou l’icône de Windows.</s:String>
+    <s:String x:Key="Folders_LostNew">Nouveau style</s:String>
+    <s:String x:Key="Action_Repair">Réparer</s:String>
+    <s:String x:Key="Confirm_Repair">{0} dossiers, y compris dans ceux de la liste, retrouveront leur ancien style. Vous pourrez annuler plus tard depuis l’historique.</s:String>
+    <s:String x:Key="Done_Repaired">Dossiers ayant retrouvé leur style : {0}</s:String>
+    <s:String x:Key="History_Repaired">Style réparé</s:String>
+    <s:String x:Key="Update_Ready">La version {0} est prête</s:String>
+    <s:String x:Key="Update_PlaceHint">Après le téléchargement, vous choisissez où va la nouvelle version.</s:String>
+    <s:String x:Key="Update_Where">Le programme se trouve ici :</s:String>
+    <s:String x:Key="Update_WhereHint">Au même endroit, elle remplace cette version. Ailleurs, cette version reste telle quelle.</s:String>
+    <s:String x:Key="Update_Here">Même endroit</s:String>
+    <s:String x:Key="Update_Elsewhere">Autre endroit…</s:String>
+    <s:String x:Key="Update_Later">Plus tard</s:String>
+    <s:String x:Key="Update_NoPlace">Impossible d’y enregistrer la nouvelle version. Choisissez un autre endroit.</s:String>
+    <s:String x:Key="Folders_Ignore">Ignorer pour ces dossiers</s:String>
+    <s:String x:Key="Folders_Ignored">Ces dossiers restent tels quels</s:String>
+    <s:String x:Key="Folders_IgnoredHint">La question ne sera plus posée. La réparation reste dans le menu de chaque dossier (⋯).</s:String>
+    <s:String x:Key="Folders_RepairLook">Réparer l’ancien style</s:String>
 </ResourceDictionary>

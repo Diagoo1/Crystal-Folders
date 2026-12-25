@@ -482,4 +482,24 @@
     <s:String x:Key="Library_Search">Buscar iconos</s:String>
     <s:String x:Key="Library_NoMatch">Ningún icono con este nombre</s:String>
     <s:String x:Key="Look_PictureShort">Imagen</s:String>
+    <s:String x:Key="Folders_Broken">Carpetas cuyo estilo no se ve: {0}</s:String>
+    <s:String x:Key="Folders_Lost">Carpetas sin su archivo de icono: {0}</s:String>
+    <s:String x:Key="Folders_LostHint">Estas carpetas usan un icono que ya no existe, así que el estilo anterior no puede volver. Dales un estilo nuevo o el icono de Windows.</s:String>
+    <s:String x:Key="Folders_LostNew">Estilo nuevo</s:String>
+    <s:String x:Key="Action_Repair">Reparar</s:String>
+    <s:String x:Key="Confirm_Repair">{0} carpetas, también dentro de las de la lista, recuperarán su estilo anterior. Podrás deshacerlo después desde el historial.</s:String>
+    <s:String x:Key="Done_Repaired">Carpetas con su estilo recuperado: {0}</s:String>
+    <s:String x:Key="History_Repaired">Estilo reparado</s:String>
+    <s:String x:Key="Update_Ready">La versión {0} está lista</s:String>
+    <s:String x:Key="Update_PlaceHint">Tras la descarga eliges dónde se guarda la versión nueva.</s:String>
+    <s:String x:Key="Update_Where">El programa está ahora aquí:</s:String>
+    <s:String x:Key="Update_WhereHint">En el mismo lugar sustituye a esta versión. En otro lugar, esta versión se queda como está.</s:String>
+    <s:String x:Key="Update_Here">Mismo lugar</s:String>
+    <s:String x:Key="Update_Elsewhere">Otro lugar…</s:String>
+    <s:String x:Key="Update_Later">Más tarde</s:String>
+    <s:String x:Key="Update_NoPlace">No se puede guardar ahí la versión nueva. Elige otro lugar.</s:String>
+    <s:String x:Key="Folders_Ignore">Ignorar en estas carpetas</s:String>
+    <s:String x:Key="Folders_Ignored">Estas carpetas se quedan como están</s:String>
+    <s:String x:Key="Folders_IgnoredHint">No se preguntará de nuevo. La reparación sigue en el menú de cada carpeta (⋯).</s:String>
+    <s:String x:Key="Folders_RepairLook">Reparar el estilo anterior</s:String>
 </ResourceDictionary>

@@ -10,6 +10,9 @@ namespace CrystalFolders.Engine
 {
     public enum Problem { Missing, Denied, InUse, Protected, ChangedSince, NoSpace, Other }
 
+    /// <summary>Lost: the look names an icon that is nowhere to be found.</summary>
+    public enum LookState { Fine, Repairable, Lost }
+
     public class Failure
     {
         public Failure(string path, Problem problem, string details = "") { Path = path; Problem = problem; Details = details; }
@@ -125,6 +128,60 @@ namespace CrystalFolders.Engine
             });
         }
 
+        /// <summary>
+        /// A folder that was copied or came back from a backup may have all of its look and still not show it: Windows reads
+        /// desktop.ini only in a folder that is marked for it. Whoever made the look. Nothing is changed here.
+        /// </summary>
+        public LookState StateOf(string folder)
+        {
+            try { return Mend(folder, out _); }
+            catch (Exception e) when (Expected(e)) { return LookState.Fine; }
+        }
+
+        /// <summary>Shows the look that is in the folder already.</summary>
+        public Outcome Repair(IReadOnlyList<string> folders, IProgress<int>? progress = null, CancellationToken stop = default) =>
+            Run(OperationKind.Repair, "", "Tools", folders, progress, stop, (folder, _) => Mend(folder, out var ini) == LookState.Repairable ? new Change(ini, null) { OnlyText = true, Repair = true } : null);
+
+        private LookState Mend(string folder, out byte[]? right)
+        {
+            right = null;
+            if (Drives.Is(folder) || IsProtected(folder) || Read(IniOf(folder)) is not { } bytes) return LookState.Fine;
+            var ini = DesktopIni.Parse(bytes);
+            if (ini.Icon is not { } icon) return LookState.Fine;
+            right = bytes;
+            if (!Exists(folder, icon))
+            {
+                // The folder has another place or letter now, or the user another name, and the icon came along
+                var name = NameIn(icon);
+                if (name != "" && File.Exists(Path.Combine(folder, name))) right = ini.WithIcon(name + "," + ini.IconNumber).ToBytes();
+                else if (name.StartsWith("CrystalFolders-", StringComparison.OrdinalIgnoreCase) && File.Exists(StoredIcon(name))) right = ini.WithIcon(StoredIcon(name) + ",0").ToBytes();
+                else return IsWindowsIcon(icon) ? LookState.Fine : LookState.Lost;
+            }
+            else if (bytes.Length > 2 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) right = ini.ToBytes(); // Windows does not read it so
+            var shown = (File.GetAttributes(folder) & (FileAttributes.ReadOnly | FileAttributes.System)) != 0 && (File.GetAttributes(IniOf(folder)) & FileAttributes.Hidden) != 0;
+            return shown && Equal(right, bytes) ? LookState.Fine : LookState.Repairable;
+        }
+
+        private static string NameIn(string icon) => icon.Substring(icon.LastIndexOfAny(new[] { '\\', '/' }) + 1);
+
+        // Only a name: in the folder itself, or in the folder of Windows
+        private static bool Exists(string folder, string icon)
+        {
+            icon = Environment.ExpandEnvironmentVariables(icon);
+            if (icon.IndexOfAny(Path.GetInvalidPathChars()) >= 0) return false;
+            return File.Exists(Path.Combine(folder, icon)) || (NameIn(icon) == icon && File.Exists(Path.Combine(Environment.SystemDirectory, icon)));
+        }
+
+        // The icon file of the look, if it lies in the folder. Only an .ico: a program that lends its icon must stay in sight
+        private static StoredFile? InSight(string folder, byte[]? ini)
+        {
+            if (Parse(folder, ini).Icon is not { } icon || NameIn(icon) is var name && !name.EndsWith(".ico", StringComparison.OrdinalIgnoreCase)) return null;
+            if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 || !File.Exists(Path.Combine(folder, name))) return null;
+            if (Exists(folder, icon) && !Path.GetFullPath(Path.Combine(folder, Environment.ExpandEnvironmentVariables(icon))).Equals(Path.GetFullPath(Path.Combine(folder, name)), StringComparison.OrdinalIgnoreCase)) return null;
+            var attributes = File.GetAttributes(Path.Combine(folder, name));
+            return (attributes & FileAttributes.Hidden) != 0 ? null : new StoredFile { Name = name, Attributes = (int)attributes };
+        }
+
         public Outcome Undo(Operation operation, IProgress<int>? progress = null, CancellationToken stop = default)
         {
             var outcome = new Outcome { Operation = operation };
@@ -169,6 +226,7 @@ namespace CrystalFolders.Engine
             public byte[]? Ini { get; }     // null: remove the file
             public string? Icon { get; }    // the stored icon that belongs in the folder
             public bool OnlyText { get; set; } // the icon files stay
+            public bool Repair { get; set; }   // also if the text is right already
         }
 
         private Outcome Run(OperationKind kind, string color, string symbol, IReadOnlyList<string> folders, IProgress<int>? progress, CancellationToken stop, Func<string, byte[]?, Change?> plan)
@@ -207,7 +265,7 @@ namespace CrystalFolders.Engine
             var iconName = change.Icon == null ? null : NameInside(change.Icon);
             var iconPath = iconName == null ? null : Path.Combine(folder, iconName);
             var iconMissing = iconPath != null && !File.Exists(iconPath);
-            if (Equal(old, change.Ini) && !iconMissing) return false;
+            if (Equal(old, change.Ini) && !iconMissing && !change.Repair) return false;
 
             var entry = new Entry
             {
@@ -219,11 +277,14 @@ namespace CrystalFolders.Engine
                 AddedIcon = iconMissing ? iconName : null,
                 Removed = change.OnlyText ? new List<StoredFile>() : OwnIcons(folder, Parse(folder, old).Icon).Where(n => !n.Equals(iconName, StringComparison.OrdinalIgnoreCase)).Select(n => Keep(folder, n)).ToList(),
             };
+            // The icon of another program would be left lying about. It may be a file of the user, so it is hidden and not deleted
+            if (!Drives.Is(folder) && (!change.OnlyText || change.Repair) && InSight(folder, old) is { } seen && !seen.Name.Equals(iconName, StringComparison.OrdinalIgnoreCase) && !entry.Removed.Any(r => r.Name.Equals(seen.Name, StringComparison.OrdinalIgnoreCase))) entry.Hidden = seen;
             Journal.Add(operation, entry);
             try
             {
                 if (iconMissing) WriteWhole(iconPath!, File.ReadAllBytes(Path.Combine(_icons, change.Icon!)), Hidden);
                 WriteIni(folder, change.Ini, Hidden);
+                if (entry.Hidden != null) File.SetAttributes(Path.Combine(folder, entry.Hidden.Name), (FileAttributes)entry.Hidden.Attributes | (change.Repair ? Hidden : FileAttributes.Hidden));
                 if (Drives.Is(folder)) { foreach (var file in entry.Removed) Delete(Path.Combine(folder, file.Name)); return true; }
                 // Windows reads desktop.ini only in a folder marked read-only or system. The files inside are not affected.
                 var attributes = File.GetAttributes(folder);
@@ -248,6 +309,8 @@ namespace CrystalFolders.Engine
             var old = entry.OldIni == null ? null : Convert.FromBase64String(entry.OldIni);
             // Not written if it is right already: it may be in use, and the rest still has to be put back
             if (!Equal(ReadIni(entry.Path), old)) WriteIni(entry.Path, old, (FileAttributes)entry.OldIniAttributes);
+            else if (old != null && entry.OldIniAttributes != 0 && (int)File.GetAttributes(IniOf(entry.Path)) != entry.OldIniAttributes) File.SetAttributes(IniOf(entry.Path), (FileAttributes)entry.OldIniAttributes);
+            if (entry.Hidden != null && File.Exists(Path.Combine(entry.Path, entry.Hidden.Name))) File.SetAttributes(Path.Combine(entry.Path, entry.Hidden.Name), (FileAttributes)entry.Hidden.Attributes);
             if (entry.AddedIcon != null) Delete(Path.Combine(entry.Path, entry.AddedIcon));
             if (Drives.Is(entry.Path)) return;
             // Only the mark this program sets: the others may have been changed since

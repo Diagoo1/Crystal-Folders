@@ -44,9 +44,10 @@ namespace CrystalFolders.Engine
         [DataMember(Name = "WindowHeight")] public double Height { get; set; }
         [DataMember] public bool Maximized { get; set; }
         [DataMember] public string LastCheck { get; set; } = "";     // when there was no newer version
+        [DataMember] public string Ignored { get; set; } = "";       // folders whose look is not offered for repair, with | between them
 
         private static readonly PropertyInfo[] All = typeof(Settings).GetProperties(BindingFlags.Public | BindingFlags.Instance);
-        private static readonly string[] Kept = { nameof(Language), nameof(Color), nameof(Recent), nameof(Symbol), nameof(MarkSize), nameof(MarkPlace), nameof(MarkInk), nameof(Stamp), nameof(Form), nameof(MenuOpen), nameof(Width), nameof(Height), nameof(Maximized), nameof(LastCheck) };
+        private static readonly string[] Kept = { nameof(Language), nameof(Color), nameof(Recent), nameof(Symbol), nameof(MarkSize), nameof(MarkPlace), nameof(MarkInk), nameof(Stamp), nameof(Form), nameof(MenuOpen), nameof(Width), nameof(Height), nameof(Maximized), nameof(LastCheck), nameof(Ignored) };
 
         // Reading does not run the initial values above; a file of an older version may lack some
         [OnDeserializing]
@@ -67,7 +68,7 @@ namespace CrystalFolders.Engine
             foreach (var p in All.Where(p => !Equals(p.GetValue(draft), p.GetValue(before)))) p.SetValue(live, p.GetValue(draft));
         }
 
-        private static readonly HashSet<string> OfComputer = new() { nameof(Width), nameof(Height), nameof(Maximized), nameof(LastCheck), nameof(RightClick) };
+        private static readonly HashSet<string> OfComputer = new() { nameof(Width), nameof(Height), nameof(Maximized), nameof(LastCheck), nameof(RightClick), nameof(Ignored) };
 
         /// <summary>Takes over a backup, without what belongs to the computer it was made on.</summary>
         public void TakeBackup(Settings backup)
@@ -83,6 +84,16 @@ namespace CrystalFolders.Engine
                 if (Equals(p.GetValue(draft), p.GetValue(before))) p.SetValue(draft, p.GetValue(live));
                 p.SetValue(before, p.GetValue(live));
             }
+        }
+
+        /// <summary>The folders the user wants to keep as they are.</summary>
+        public HashSet<string> IgnoredFolders() => new(Ignored.Split(new[] { '|' }, StringSplitOptions.RemoveEmptyEntries), StringComparer.OrdinalIgnoreCase);
+
+        public void Ignore(IEnumerable<string> folders, bool on = true)
+        {
+            var all = IgnoredFolders();
+            if (on) all.UnionWith(folders); else all.ExceptWith(folders);
+            Ignored = string.Join("|", all);
         }
 
         public static Settings Load(string dataFolder)

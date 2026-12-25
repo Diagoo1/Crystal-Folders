@@ -482,4 +482,24 @@
     <s:String x:Key="Library_Search">Поиск значков</s:String>
     <s:String x:Key="Library_NoMatch">Нет значка с таким именем</s:String>
     <s:String x:Key="Look_PictureShort">Картинка</s:String>
+    <s:String x:Key="Folders_Broken">Папок, чей стиль не виден: {0}</s:String>
+    <s:String x:Key="Folders_Lost">Папок без файла значка: {0}</s:String>
+    <s:String x:Key="Folders_LostHint">Эти папки ссылаются на значок, которого больше нет, поэтому прежний стиль не вернуть. Выберите новый стиль или значок Windows.</s:String>
+    <s:String x:Key="Folders_LostNew">Новый стиль</s:String>
+    <s:String x:Key="Action_Repair">Исправить</s:String>
+    <s:String x:Key="Confirm_Repair">Прежний стиль вернётся папкам, включая вложенные: {0}. Это можно отменить позже в истории.</s:String>
+    <s:String x:Key="Done_Repaired">Папок с восстановленным стилем: {0}</s:String>
+    <s:String x:Key="History_Repaired">Стиль исправлен</s:String>
+    <s:String x:Key="Update_Ready">Версия {0} готова</s:String>
+    <s:String x:Key="Update_PlaceHint">После загрузки вы выберете место для новой версии.</s:String>
+    <s:String x:Key="Update_Where">Сейчас программа здесь:</s:String>
+    <s:String x:Key="Update_WhereHint">На том же месте она заменит эту версию. В другом месте эта версия останется как есть.</s:String>
+    <s:String x:Key="Update_Here">То же место</s:String>
+    <s:String x:Key="Update_Elsewhere">Другое место…</s:String>
+    <s:String x:Key="Update_Later">Позже</s:String>
+    <s:String x:Key="Update_NoPlace">Не удалось записать туда новую версию. Выберите другое место.</s:String>
+    <s:String x:Key="Folders_Ignore">Не предлагать для этих папок</s:String>
+    <s:String x:Key="Folders_Ignored">Эти папки останутся как есть</s:String>
+    <s:String x:Key="Folders_IgnoredHint">Больше не спросим. Исправление остаётся в меню каждой папки (⋯).</s:String>
+    <s:String x:Key="Folders_RepairLook">Исправить прежний стиль</s:String>
 </ResourceDictionary>

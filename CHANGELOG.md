@@ -2,6 +2,11 @@
 
 [Back](README.md) · [عربي](CHANGELOG.ar.md)
 
+## 1.1
+- **Repair of a look:** a folder that was copied, or came back from a backup, may still have its look and not show it. The program notices it, whoever made the look, and brings it back with one press. Or ignore it: those folders are not offered again.
+- **Nothing left lying about:** a new look, or the Windows icon, also hides the icon file another program left in the folder.
+- **Update of the one-file version** asks where the new version goes: in the same place, or another. The installed one updates itself and opens again, also if its update was stopped.
+
 ## 1.0.1
 - **Pictures as icons:** the icon library takes PNG, JPG, BMP, GIF and TIFF and turns them into icons by itself.
 - **No signature in your folders:** the hidden icon file has a neutral name, and the comment older versions left goes with the next change of the look.

@@ -84,10 +84,11 @@ public class FeatureTests : IDisposable
     }
 
     [Theory]
-    [InlineData("1.1", true, UpdateState.Ready)]
-    [InlineData("1.1", false, UpdateState.Failed)] // the file is not the one GitHub speaks of
-    [InlineData("1.0", true, UpdateState.UpToDate)]
-    public async Task An_update_replaces_the_program_only_if_the_file_is_right(string tag, bool right, UpdateState end)
+    [InlineData("1.1", true, UpdateState.Ready, false)]
+    [InlineData("1.0.1", true, UpdateState.Ready, true)] // to another place, over a file there
+    [InlineData("1.1", false, UpdateState.Failed, false)] // the file is not the one GitHub speaks of
+    [InlineData("1.0", true, UpdateState.UpToDate, false)]
+    public async Task An_update_replaces_the_program_only_if_the_file_is_right(string tag, bool right, UpdateState end, bool elsewhere)
     {
         var next = Enumerable.Range(0, 300000).Select(i => (byte)(i * 7)).ToArray();
         var exe = Path.Combine(_root, "Crystal.exe");
@@ -120,6 +121,21 @@ public class FeatureTests : IDisposable
         await updater.Check();
         await updater.Download();
         Assert.Equal(end, updater.State);
+        if (elsewhere)
+        {
+            // A place that does not work costs nothing: another one can be chosen
+            Assert.Null(updater.Install(Path.Combine(_root, "not there", "New.exe")));
+            Assert.Equal(UpdateState.Ready, updater.State);
+            var other = Path.Combine(Directory.CreateDirectory(Path.Combine(_root, "other")).FullName, "New.exe");
+            File.WriteAllText(other, "before");
+            using (File.OpenRead(other)) Assert.Null(updater.Install(other)); // in use
+            Assert.Equal(other, updater.Install(other)!.Value.Key);
+            Assert.Equal(next, File.ReadAllBytes(other));
+            Assert.Equal(new[] { other }, Directory.GetFiles(Path.GetDirectoryName(other)!));
+            Assert.Equal("old", File.ReadAllText(exe));
+            Assert.Equal(new[] { "Crystal.exe" }, Directory.GetFiles(_root).Select(Path.GetFileName));
+            return;
+        }
         var start = updater.Install();
         if (end == UpdateState.Ready)
         {

@@ -25,8 +25,8 @@ namespace CrystalFolders
         public void Show(InfoBarSeverity kind, string title, string message = "", params KeyValuePair<string, Action>[] buttons)
         {
             var good = kind == InfoBarSeverity.Success;
-            Badge.Background = new SolidColorBrush(good ? Color.FromRgb(0x2E, 0x9E, 0x5B) : kind == InfoBarSeverity.Warning ? Color.FromRgb(0xD9, 0x82, 0x1B) : Color.FromRgb(0xD6, 0x3B, 0x3F));
-            Sign.Icon = good ? FluentSystemIcons.Checkmark_20_Filled : FluentSystemIcons.Warning_20_Filled;
+            Badge.Background = new SolidColorBrush(good ? Color.FromRgb(0x2E, 0x9E, 0x5B) : kind == InfoBarSeverity.Warning ? Color.FromRgb(0xD9, 0x82, 0x1B) : kind == InfoBarSeverity.Informational ? Color.FromRgb(0x2F, 0x86, 0xD6) : Color.FromRgb(0xD6, 0x3B, 0x3F));
+            Sign.Icon = good ? FluentSystemIcons.Checkmark_20_Filled : kind == InfoBarSeverity.Informational ? FluentSystemIcons.Info_20_Filled : FluentSystemIcons.Warning_20_Filled;
             Title.Text = title;
             Message.Text = message;
             Message.Visibility = message == "" ? Visibility.Collapsed : Visibility.Visible;

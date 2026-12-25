@@ -88,6 +88,26 @@ begin
   Result := WizardSilent and (ExpandConstant('{param:UPDATE|0}') = '1');
 end;
 
+var
+  Finished: Boolean;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssDone then Finished := True;
+end;
+
+{ An update that was stopped or did not work: the program of before comes back }
+procedure DeinitializeSetup;
+var
+  Code: Integer;
+begin
+  if not Finished and (ExpandConstant('{param:UPDATE|0}') = '1') then
+  try
+    Exec(ExpandConstant('{app}\{#Exe}'), '', '', SW_SHOW, ewNoWait, Code);
+  except
+  end;
+end;
+
 function InitializeSetup: Boolean;
 var
   Code: Integer;

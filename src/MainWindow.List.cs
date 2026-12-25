@@ -53,6 +53,95 @@ namespace CrystalFolders
         private void List_Marked(object sender, SelectionChangedEventArgs e) => ShowCount();
         private void Every_Click(object sender, RoutedEventArgs e) { if (FolderList.SelectedItems.Count < Folders.Count) FolderList.SelectAll(); else FolderList.UnselectAll(); ShowCount(); }
 
+        // ---- Looks that are there but do not show ----
+
+        private System.Threading.CancellationTokenSource? _looking;
+        private List<string> _broken = new(), _lost = new();
+
+        // Off the window's thread; a newer list or a closed bar ends it
+        private async void LookForRepair()
+        {
+            _looking?.Cancel();
+            var mine = _looking = new System.Threading.CancellationTokenSource();
+            var roots = Folders.Select(f => f.Path).ToList();
+            var deep = SubToggle.IsOn;
+            List<string> broken = new(), lost = new(), right = new();
+            var ignored = App.Settings.IgnoredFolders();
+            if (roots.Count > 0)
+                try
+                {
+                    await Task.Delay(150, mine.Token); // folders are added one by one
+                    await Task.Run(() =>
+                    {
+                        foreach (var folder in FolderScanner.Collect(roots, deep, mine.Token))
+                        {
+                            mine.Token.ThrowIfCancellationRequested();
+                            var state = _engine.StateOf(folder);
+                            if (ignored.Contains(folder)) { if (state == LookState.Fine) right.Add(folder); }
+                            else if (state == LookState.Repairable) broken.Add(folder); else if (state == LookState.Lost) lost.Add(folder);
+                        }
+                    });
+                }
+                catch (OperationCanceledException) { return; }
+            if (mine != _looking) return;
+            (_broken, _lost) = (broken, lost);
+            if (right.Count > 0) Remember(s => s.Ignore(right, false)); // it has a look that shows: another fault later is news
+            ShowRepair();
+        }
+
+        private void ShowRepair()
+        {
+            RepairBar.Visibility = _broken.Count + _lost.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            RepairText.Text = _broken.Count > 0 ? string.Format(App.Text("Folders_Broken"), _broken.Count) : string.Format(App.Text("Folders_Lost"), _lost.Count);
+            RepairButton.Content = App.Text(_broken.Count > 0 ? "Action_Repair" : "Suggest_Show");
+        }
+
+        private async void Repair_Click(object sender, RoutedEventArgs e)
+        {
+            if (_work != null) return;
+            if (_broken.Count == 0) { await ShowLost(); return; }
+            var folders = _broken;
+            // Those inside the folders of the list are not seen there
+            if (folders.Any(b => !Folders.Any(f => f.Path.Equals(b, StringComparison.OrdinalIgnoreCase))) && !await Ask(string.Format(App.Text("Confirm_Repair"), folders.Count), App.Text("Action_Repair"))) return;
+            var outcome = await Work(folders.Count, (progress, stop) => _engine.Repair(folders, progress, stop));
+            if (outcome != null) ShowOutcome(outcome, "Done_Repaired");
+        }
+
+        // Only the folders that are told of now; those without their icon file come after the others
+        private void Ignore_Click(object sender, RoutedEventArgs e)
+        {
+            if (_work != null) return;
+            var broken = _broken.Count > 0;
+            var folders = broken ? _broken : _lost;
+            Remember(s => s.Ignore(folders));
+            if (broken) _broken = new(); else _lost = new();
+            ShowRepair();
+            Notice.Show(InfoBarSeverity.Informational, App.Text("Folders_Ignored"), broken ? App.Text("Folders_IgnoredHint") : "", new KeyValuePair<string, Action>(App.Text("Action_Undo"), () => { Remember(s => s.Ignore(folders, false)); LookForRepair(); }));
+        }
+
+        private async Task ShowLost()
+        {
+            var folders = _lost;
+            var list = new StackPanel();
+            foreach (var folder in folders.Take(200)) list.Children.Add(new TextBlock { Text = folder, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 6) });
+            var view = new StackPanel();
+            view.Children.Add(new TextBlock { Text = App.Text("Folders_LostHint"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 12) });
+            view.Children.Add(new ScrollViewer { Content = list, MaxHeight = 240, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+            var answer = await Dialog(string.Format(App.Text("Folders_Lost"), folders.Count), view, App.Text("Folders_LostNew"), App.Text("Dialog_Close"), second: App.Text("Look_Reset"));
+            if (answer == ContentDialogResult.Primary)
+            {
+                // Marked in the list, so that "Apply" is for them
+                AddFolders(folders);
+                FolderList.UnselectAll();
+                foreach (var row in Folders.Where(f => folders.Contains(f.Path, StringComparer.OrdinalIgnoreCase)).ToList()) FolderList.SelectedItems.Add(row);
+            }
+            else if (answer == ContentDialogResult.Secondary)
+            {
+                var outcome = await Work(folders.Count, (progress, stop) => _engine.Reset(folders, progress, stop));
+                if (outcome != null) ShowOutcome(outcome, "Done_Reset");
+            }
+        }
+
         // ---- Drives ----
 
         private async void Drives_Click(object sender, RoutedEventArgs e)

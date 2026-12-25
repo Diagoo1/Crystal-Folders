@@ -1,9 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media.Animation;
 using CrystalFolders.Engine;
+using iNKORE.UI.WPF.Modern.Controls;
 
 namespace CrystalFolders
 {
@@ -53,14 +55,15 @@ namespace CrystalFolders
                 UpdateState.UpToDate => (App.Text("Update_UpToDate"), App.Text("Update_Check")),
                 UpdateState.Available => (New("Update_Page"), App.Text("Update_Install")),
                 UpdateState.OnlyOnPage => (New("Update_Page"), App.Text("Update_OpenPage")),
-                UpdateState.Downloading or UpdateState.Ready => (New("Update_Downloading"), App.Text("Update_Install")),
+                UpdateState.Downloading => (New("Update_Downloading"), App.Text("Update_Install")),
+                UpdateState.Ready => (New("Update_Ready"), App.Text("Update_Install")),
                 UpdateState.Failed => (App.Text("Update_FailedTitle") + ". " + App.Text("Update_FailedHint"), App.Text("Update_Check")),
                 _ => ("", App.Text("Update_Check")),
             };
             UpdateTitle.Text = news == "" ? "" : "  ·  " + news;
-            UpdateButton.ToolTip = App.Text(state == UpdateState.Available ? "Update_InstallHint" : "Update_Hint");
+            UpdateButton.ToolTip = App.Text(state is not (UpdateState.Available or UpdateState.Ready) ? "Update_Hint" : App.Updater.IsInstalled ? "Update_InstallHint" : "Update_PlaceHint");
             System.Windows.Automation.AutomationProperties.SetName(UpdateButton, UpdateText.Text);
-            UpdateButton.IsEnabled = state is not (UpdateState.Checking or UpdateState.Downloading or UpdateState.Ready);
+            UpdateButton.IsEnabled = state is not (UpdateState.Checking or UpdateState.Downloading);
             UpdateBar.Visibility = state is UpdateState.Checking or UpdateState.Downloading ? Visibility.Visible : Visibility.Collapsed;
             UpdateBar.IsIndeterminate = state == UpdateState.Checking;
             UpdateBar.Value = App.Updater.Progress;
@@ -73,10 +76,35 @@ namespace CrystalFolders
                 case UpdateState.OnlyOnPage: Open(App.Project + "/releases/latest"); break;
                 case UpdateState.Available:
                     await App.Updater.Download();
-                    if (App.Updater.State == UpdateState.Ready) ((App)Application.Current).Update();
+                    if (App.Updater.State == UpdateState.Ready) await Install();
                     break;
+                case UpdateState.Ready: await Install(); break;
                 default: await App.Updater.Check(); break;
             }
+        }
+
+        // The setup knows the place. A program in one file may be moved anywhere, so it asks
+        private async Task Install()
+        {
+            var main = (MainWindow)Application.Current.MainWindow;
+            string? to = null;
+            if (!App.Updater.IsInstalled)
+            {
+                var here = System.Reflection.Assembly.GetExecutingAssembly().Location;
+                var text = new StackPanel();
+                text.Children.Add(new TextBlock { Text = App.Text("Update_Where"), TextWrapping = TextWrapping.Wrap });
+                text.Children.Add(new TextBlock { Text = here, FlowDirection = FlowDirection.LeftToRight, HorizontalAlignment = HorizontalAlignment.Left, TextWrapping = TextWrapping.Wrap, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 8) });
+                text.Children.Add(new TextBlock { Text = App.Text("Update_WhereHint"), TextWrapping = TextWrapping.Wrap, Opacity = 0.75 });
+                var answer = await main.Dialog(string.Format(App.Text("Update_Ready"), "\u200E" + App.Updater.NewVersion + "\u200E"), text, App.Text("Update_Here"), App.Text("Update_Later"), second: App.Text("Update_Elsewhere"));
+                if (answer == ContentDialogResult.None) return;
+                if (answer == ContentDialogResult.Secondary)
+                {
+                    var pick = new Microsoft.Win32.SaveFileDialog { FileName = System.IO.Path.GetFileName(here), InitialDirectory = System.IO.Path.GetDirectoryName(here), Filter = "Crystal Folders|*.exe", DefaultExt = ".exe", Title = App.Text("Update_Elsewhere") };
+                    if (pick.ShowDialog(main) != true) return;
+                    to = pick.FileName;
+                }
+            }
+            if (!((App)Application.Current).Update(to) && App.Updater.State == UpdateState.Ready) main.Tell(InfoBarSeverity.Error, App.Text("Update_FailedTitle"), App.Text("Update_NoPlace"));
         }
 
         private void Files_Click(object sender, RoutedEventArgs e)

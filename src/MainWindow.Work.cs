@@ -32,7 +32,7 @@ namespace CrystalFolders
         public Color? Second { get; }
         public string Glyph { get; }
         public FontFamily? Font { get; }
-        public string Title => App.Text(Operation.Kind == OperationKind.Apply ? "History_Applied" : Operation.Kind == OperationKind.Note ? "History_Noted" : Operation.Kind == OperationKind.Name ? "History_Named" : "History_Reset");
+        public string Title => App.Text(Operation.Kind == OperationKind.Apply ? "History_Applied" : Operation.Kind == OperationKind.Note ? "History_Noted" : Operation.Kind == OperationKind.Name ? "History_Named" : Operation.Kind == OperationKind.Repair ? "History_Repaired" : "History_Reset");
         public string Details => string.Format(App.Text("History_Details"), Operation.When.ToString("yyyy/MM/dd  HH:mm"), Operation.Count);
         public string Folder => Operation.FirstFolder;
         public double Strength => Operation.Undone ? 0.55 : 1;
@@ -117,6 +117,7 @@ namespace CrystalFolders
                 ShowWork(false);
                 foreach (var folder in Folders) folder.Refresh();
                 ShowSuggest();
+                LookForRepair();
                 LoadHistory();
                 if (_closeAfterWork) Close();
             }
@@ -178,14 +179,14 @@ namespace CrystalFolders
         public async Task<bool> Ask(string question, string? yes = null) =>
             await Dialog(App.Text("Confirm_Title"), new TextBlock { Text = question, TextWrapping = TextWrapping.Wrap }, yes ?? App.Text("Dialog_Yes"), App.Text("Dialog_Cancel")) == ContentDialogResult.Primary;
 
-        public async Task<ContentDialogResult> Dialog(string title, object content, string? yes, string close, bool wide = false, Action<Action>? opened = null)
+        public async Task<ContentDialogResult> Dialog(string title, object content, string? yes, string close, bool wide = false, Action<Action>? opened = null, string second = "")
         {
             var dialog = new ContentDialog
             {
-                Owner = this, Title = title, Content = content, PrimaryButtonText = yes ?? "", CloseButtonText = close, FlowDirection = FlowDirection, FontFamily = FontFamily,
+                Owner = this, Title = title, Content = content, PrimaryButtonText = yes ?? "", SecondaryButtonText = second, CloseButtonText = close, FlowDirection = FlowDirection, FontFamily = FontFamily,
                 DefaultButton = yes == null ? ContentDialogButton.Close : ContentDialogButton.Primary,
             };
-            if (yes != null) dialog.CloseButtonStyle = (Style)FindResource(typeof(Button)); // the same shape as the other
+            if (yes != null) dialog.CloseButtonStyle = dialog.SecondaryButtonStyle = (Style)FindResource(typeof(Button)); // the same shape as the other
             if (wide) dialog.Resources["ContentDialogMaxWidth"] = 900.0;
             opened?.Invoke(dialog.Hide);
             _dialogs++;

@@ -72,7 +72,7 @@ namespace CrystalFolders
             OpenSide(App.Settings.MenuOpen, move: false);
             Window_StateChanged(null, null);
             Nav.SelectedItem = FoldersItem;
-            Folders.CollectionChanged += (_, _) => ShowCount();
+            Folders.CollectionChanged += (_, _) => { ShowCount(); LookForRepair(); };
             DropCard.SizeChanged += (_, _) => FitHead();
             Stage.SizeChanged += (_, _) => DrawWaves();
             LookChoices.SizeChanged += LookScroll_SizeChanged;
@@ -402,7 +402,7 @@ namespace CrystalFolders
         }
 
         private void Inside_Toggled(object sender, RoutedEventArgs e) { if (IsLoaded) Remember(s => s.IconInside = InsideToggle.IsOn); }
-        private void Sub_Toggled(object sender, RoutedEventArgs e) { if (IsLoaded) Remember(s => s.Subfolders = SubToggle.IsOn); if (IsLoaded) ShowSuggest(); }
+        private void Sub_Toggled(object sender, RoutedEventArgs e) { if (IsLoaded) Remember(s => s.Subfolders = SubToggle.IsOn); if (IsLoaded) { ShowSuggest(); LookForRepair(); } }
 
         /// <summary>A setting that was changed on another page than that of the settings.</summary>
         public void Remember(Action<Engine.Settings> set)
@@ -433,6 +433,7 @@ namespace CrystalFolders
             foreach (var choice in Looks.All) choice.Refresh();
             ShowUpdate();
             ShowCount();
+            ShowRepair();
             ShowPage();
         }
 

@@ -117,10 +117,12 @@ namespace CrystalFolders
         }
 
         /// <summary>Closes the program and starts the new one.</summary>
-        public void Update()
+        /// <param name="to">Another place for it; only if it is not installed.</param>
+        public bool Update(string? to = null)
         {
-            _next = Updater.Install();
+            _next = Updater.Install(to);
             if (_next != null) MainWindow?.Close();
+            return _next != null;
         }
 
         protected override void OnExit(ExitEventArgs e)

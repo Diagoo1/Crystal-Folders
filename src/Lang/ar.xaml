@@ -482,4 +482,24 @@
     <s:String x:Key="Library_Search">ابحث في الأيقونات</s:String>
     <s:String x:Key="Library_NoMatch">مفيش أيقونة بالاسم ده</s:String>
     <s:String x:Key="Look_PictureShort">صورة</s:String>
+    <s:String x:Key="Folders_Broken">فولدرات شكلها القديم مش ظاهر: {0}</s:String>
+    <s:String x:Key="Folders_Lost">فولدرات ملف أيقونتها ضايع: {0}</s:String>
+    <s:String x:Key="Folders_LostHint">الفولدرات دي مربوطة بأيقونة مبقتش موجودة، فالشكل القديم مش هيرجع. اختار لها شكل جديد، أو رجّع أيقونة ويندوز.</s:String>
+    <s:String x:Key="Folders_LostNew">شكل جديد</s:String>
+    <s:String x:Key="Action_Repair">إصلاح</s:String>
+    <s:String x:Key="Confirm_Repair">هنرجّع الشكل القديم لـ {0} فولدر، ومنهم فولدرات جوه اللي في القائمة. تقدر تتراجع بعدين من السجل.</s:String>
+    <s:String x:Key="Done_Repaired">الفولدرات اللي رجع لها شكلها: {0}</s:String>
+    <s:String x:Key="History_Repaired">إصلاح الشكل</s:String>
+    <s:String x:Key="Update_Ready">الإصدار {0} جاهز</s:String>
+    <s:String x:Key="Update_PlaceHint">بعد التنزيل هتختار مكان النسخة الجديدة.</s:String>
+    <s:String x:Key="Update_Where">البرنامج موجود دلوقتي هنا:</s:String>
+    <s:String x:Key="Update_WhereHint">في نفس المكان هتحل محل النسخة دي. في مكان تاني، النسخة دي هتفضل زي ما هي.</s:String>
+    <s:String x:Key="Update_Here">نفس المكان</s:String>
+    <s:String x:Key="Update_Elsewhere">مكان تاني…</s:String>
+    <s:String x:Key="Update_Later">بعدين</s:String>
+    <s:String x:Key="Update_NoPlace">مش قادر أكتب النسخة الجديدة هنا. اختار مكان تاني.</s:String>
+    <s:String x:Key="Folders_Ignore">تجاهل للفولدرات دي</s:String>
+    <s:String x:Key="Folders_Ignored">الفولدرات دي هتفضل زي ما هي</s:String>
+    <s:String x:Key="Folders_IgnoredHint">مش هنعرض إصلاحها تاني. لو احتجته، هتلاقيه في قائمة كل فولدر (⋯).</s:String>
+    <s:String x:Key="Folders_RepairLook">إصلاح الشكل القديم</s:String>
 </ResourceDictionary>

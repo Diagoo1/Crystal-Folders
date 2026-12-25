@@ -9,7 +9,7 @@ using System.Text;
 
 namespace CrystalFolders.Engine
 {
-    public enum OperationKind { Apply, Reset, Note, Name }
+    public enum OperationKind { Apply, Reset, Note, Name, Repair }
 
     /// <summary>One press of "Apply" or "Reset": what it was, and below it a line for each folder.</summary>
     [DataContract]
@@ -37,6 +37,7 @@ namespace CrystalFolders.Engine
         [DataMember] public string? NewIniHash { get; set; }      // null: the file was removed
         [DataMember] public string? AddedIcon { get; set; }       // an icon file put into the folder
         [DataMember] public List<StoredFile> Removed { get; set; } = new List<StoredFile>();
+        [DataMember] public StoredFile? Hidden { get; set; }      // an icon file that stays, but is no longer seen
     }
 
     [DataContract]

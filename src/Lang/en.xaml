@@ -482,4 +482,24 @@
     <s:String x:Key="Library_Search">Search icons</s:String>
     <s:String x:Key="Library_NoMatch">No icon with this name</s:String>
     <s:String x:Key="Look_PictureShort">Picture</s:String>
+    <s:String x:Key="Folders_Broken">Folders with a look that does not show: {0}</s:String>
+    <s:String x:Key="Folders_Lost">Folders whose icon file is missing: {0}</s:String>
+    <s:String x:Key="Folders_LostHint">These folders name an icon that is no longer there, so the old look cannot come back. Give them a new look, or the Windows icon.</s:String>
+    <s:String x:Key="Folders_LostNew">New look</s:String>
+    <s:String x:Key="Action_Repair">Repair</s:String>
+    <s:String x:Key="Confirm_Repair">{0} folders, also inside those of the list, get their old look back. You can undo it later from the history.</s:String>
+    <s:String x:Key="Done_Repaired">Folders with their old look again: {0}</s:String>
+    <s:String x:Key="History_Repaired">Look repaired</s:String>
+    <s:String x:Key="Update_Ready">Version {0} is ready</s:String>
+    <s:String x:Key="Update_PlaceHint">After the download you choose where the new version goes.</s:String>
+    <s:String x:Key="Update_Where">The program is here now:</s:String>
+    <s:String x:Key="Update_WhereHint">In the same place it replaces this version. In another place this version stays as it is.</s:String>
+    <s:String x:Key="Update_Here">Same place</s:String>
+    <s:String x:Key="Update_Elsewhere">Another place…</s:String>
+    <s:String x:Key="Update_Later">Later</s:String>
+    <s:String x:Key="Update_NoPlace">The new version cannot be written there. Choose another place.</s:String>
+    <s:String x:Key="Folders_Ignore">Ignore for these folders</s:String>
+    <s:String x:Key="Folders_Ignored">These folders stay as they are</s:String>
+    <s:String x:Key="Folders_IgnoredHint">You are not asked again. The repair is still in the menu of each folder (⋯).</s:String>
+    <s:String x:Key="Folders_RepairLook">Repair the old look</s:String>
 </ResourceDictionary>

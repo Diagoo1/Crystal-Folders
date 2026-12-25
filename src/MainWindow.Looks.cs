@@ -79,6 +79,12 @@ namespace CrystalFolders
             Entry(drive ? "Drives_Open" : "Folders_Open", iNKORE.UI.WPF.Modern.Common.IconKeys.FluentSystemIcons.FolderOpen_20_Regular, true, () => OpenFolder(folder.Path));
             Entry("Folders_TakeLook", iNKORE.UI.WPF.Modern.Common.IconKeys.FluentSystemIcons.Eyedropper_20_Regular, has, () => TakeLook(folder));
             Entry(drive ? "Drives_Name" : "Folders_Note", iNKORE.UI.WPF.Modern.Common.IconKeys.FluentSystemIcons.Note_20_Regular, true, () => WriteNote(folder));
+            if (_engine.StateOf(folder.Path) == LookState.Repairable) Entry("Folders_RepairLook", iNKORE.UI.WPF.Modern.Common.IconKeys.FluentSystemIcons.Wrench_20_Regular, true, async () =>
+            {
+                if (_work != null) return;
+                var one = new[] { folder.Path };
+                if (await Work(1, (progress, stop) => _engine.Repair(one, progress, stop)) is { } outcome) ShowOutcome(outcome, "Done_Repaired");
+            });
             Entry("Look_Reset", iNKORE.UI.WPF.Modern.Common.IconKeys.FluentSystemIcons.ArrowReset_20_Regular, has, async () =>
             {
                 if (_work != null) return;

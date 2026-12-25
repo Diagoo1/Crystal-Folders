@@ -29,6 +29,20 @@ public class PagesTests : IDisposable
         return Color.FromArgb(p[3], p[2], p[1], p[0]);
     }
 
+    [Fact]
+    public void Folders_that_are_to_stay_as_they_are_are_remembered_on_this_computer_only()
+    {
+        var settings = Settings.Load(_root);
+        settings.Ignore(new[] { @"D:\صور العائلة", @"D:\b" });
+        settings.Ignore(new[] { @"d:\B" }, false);
+        settings.Save();
+        var again = Settings.Load(_root);
+        Assert.Equal(new[] { @"D:\صور العائلة" }, again.IgnoredFolders());
+        again.TakeBackup(new Settings());
+        again.Restore();
+        Assert.Contains(@"d:\صور العائلة", again.IgnoredFolders());
+    }
+
     [Fact] // 0.3 stretched every picture into a square
     public void A_wide_picture_is_not_stretched()
     {

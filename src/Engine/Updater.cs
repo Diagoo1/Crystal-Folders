@@ -78,8 +78,7 @@ namespace CrystalFolders.Engine
         {
             if (_busy || State != UpdateState.Available || _release?.Url == null) return;
             _busy = true;
-            // A new portable one waits beside the old one: if that does not work, replacing would not work either
-            var file = IsInstalled ? Path.Combine(Path.GetTempPath(), "CrystalFolders-" + Guid.NewGuid().ToString("N"), SetupName) : _exe + ".new";
+            var file = Path.Combine(Path.GetTempPath(), "CrystalFolders-" + Guid.NewGuid().ToString("N"), IsInstalled ? SetupName : PortableName);
             try
             {
                 Set(UpdateState.Downloading);
@@ -112,39 +111,67 @@ namespace CrystalFolders.Engine
             finally { _busy = false; }
         }
 
-        /// <summary>Puts the new program in place of this one. Gives what to start once this one has closed, or null if it did not work.</summary>
-        public KeyValuePair<string, string>? Install()
+        /// <summary>
+        /// Puts the new program in place of this one, or, if it is not installed, at another place, and then this one stays.
+        /// Gives what to start once this one has closed, or null if it did not work: still <see cref="UpdateState.Ready"/> if only the place was not right.
+        /// </summary>
+        public KeyValuePair<string, string>? Install(string? to = null)
         {
             if (State != UpdateState.Ready || _file == null) return null;
+            try { if (!IsRight(_file)) throw new InvalidDataException(); } // changed by someone since
+            catch (Exception e) when (Expected(e)) { Set(UpdateState.Failed); return null; }
+            to = to == null ? _exe : Path.GetFullPath(to);
+            var part = to + ".new"; // whole beside its place first
             try
             {
-                if (!IsRight(_file)) throw new InvalidDataException(); // changed by someone since
                 if (IsInstalled) return new KeyValuePair<string, string>(_file, "/SILENT /SUPPRESSMSGBOXES /NORESTART /UPDATE=1");
+                File.Copy(_file, part, true);
+                if (!to.Equals(_exe, StringComparison.OrdinalIgnoreCase))
+                {
+                    File.Delete(to);
+                    File.Move(part, to);
+                    Forget(Path.GetDirectoryName(_file)!, PortableName);
+                    return new KeyValuePair<string, string>(to, "");
+                }
                 // Windows lets a running program be renamed, not replaced
                 File.Delete(_exe + ".old");
                 File.Move(_exe, _exe + ".old");
-                try { File.Move(_file, _exe); }
+                try { File.Move(part, _exe); }
                 catch { File.Move(_exe + ".old", _exe); throw; }
+                Forget(Path.GetDirectoryName(_file)!, PortableName);
                 return new KeyValuePair<string, string>(_exe, "");
             }
-            catch (Exception e) when (Expected(e)) { Set(UpdateState.Failed); return null; }
+            catch (Exception e) when (Expected(e))
+            {
+                try { File.Delete(part); } catch (Exception e2) when (Expected(e2)) { }
+                return null;
+            }
         }
 
-        /// <summary>The program of before, and the setup that brought this one, stay until they have closed.</summary>
+        /// <summary>The program of before, and the file that brought this one, stay until they have closed.</summary>
         public async Task DeleteOld()
         {
-            if (IsInstalled)
-                try
-                {
-                    foreach (var folder in Directory.GetDirectories(Path.GetTempPath(), "CrystalFolders-*"))
-                        if (File.Exists(Path.Combine(folder, SetupName))) { File.Delete(Path.Combine(folder, SetupName)); Directory.Delete(folder); }
-                }
-                catch (Exception e) when (Expected(e)) { } // the next start does it
+            try
+            {
+                foreach (var folder in Directory.GetDirectories(Path.GetTempPath(), "CrystalFolders-*"))
+                    Forget(folder, SetupName, PortableName);
+            }
+            catch (Exception e) when (Expected(e)) { } // the next start does it
             for (var i = 0; i < 10 && File.Exists(_exe + ".old"); i++)
             {
                 try { File.Delete(_exe + ".old"); }
                 catch (Exception e) when (Expected(e)) { await Task.Delay(1500); }
             }
+        }
+
+        private static void Forget(string folder, params string[] names)
+        {
+            try
+            {
+                foreach (var name in names) File.Delete(Path.Combine(folder, name));
+                if (!Directory.EnumerateFileSystemEntries(folder).Any()) Directory.Delete(folder);
+            }
+            catch (Exception e) when (Expected(e)) { } // the next start does it
         }
 
         private bool IsRight(string file)

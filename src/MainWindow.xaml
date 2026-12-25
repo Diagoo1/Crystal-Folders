@@ -166,13 +166,26 @@
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
                                 </ListBox>
-                                <Border x:Name="SuggestBar" Grid.Row="2" Visibility="Collapsed" CornerRadius="12" Background="{DynamicResource BrandSoft}" Padding="14,7,8,7" Margin="4,6,4,4">
+                                <StackPanel Grid.Row="2">
+                                <Border x:Name="RepairBar" Visibility="Collapsed" CornerRadius="12" Background="{DynamicResource BrandSoft}" Padding="14,7,8,7" Margin="4,6,4,4">
+                                    <DockPanel>
+                                        <Button x:Name="IgnoreButton" DockPanel.Dock="Right" Click="Ignore_Click" Width="32" Height="32" Padding="0" Margin="4,0,0,0" Background="Transparent"
+                                                ToolTip="{DynamicResource Folders_Ignore}" AutomationProperties.Name="{DynamicResource Folders_Ignore}">
+                                            <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Dismiss_20_Regular}" FontSize="15" />
+                                        </Button>
+                                        <Button x:Name="RepairButton" DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Click="Repair_Click" Background="{DynamicResource PopGround}" />
+                                        <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Wrench_20_Regular}" FontSize="18" />
+                                        <TextBlock x:Name="RepairText" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                    </DockPanel>
+                                </Border>
+                                <Border x:Name="SuggestBar" Visibility="Collapsed" CornerRadius="12" Background="{DynamicResource BrandSoft}" Padding="14,7,8,7" Margin="4,6,4,4">
                                     <DockPanel>
                                         <Button x:Name="SuggestButton" DockPanel.Dock="Right" Style="{StaticResource SmallButton}" Click="Suggest_Click" Content="{DynamicResource Suggest_Show}" Background="{DynamicResource PopGround}" />
                                         <ui:FontIcon Icon="{x:Static ui:FluentSystemIcons.Lightbulb_20_Regular}" FontSize="18" />
                                         <TextBlock Text="{DynamicResource Suggest_Bar}" Margin="10,0" VerticalAlignment="Center" TextWrapping="Wrap" />
                                     </DockPanel>
                                 </Border>
+                                </StackPanel>
                                 <Grid x:Name="EmptyState" Grid.RowSpan="3" Background="Transparent">
                                     <Rectangle x:Name="DropLine" RadiusX="10" RadiusY="10" StrokeThickness="1.5" StrokeDashArray="5 4" Stroke="{DynamicResource ControlStrongStrokeColorDefaultBrush}" Opacity="0.6" />
                                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Margin="14,0">

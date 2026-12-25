@@ -143,6 +143,94 @@ public class EngineTests : IDisposable
         Assert.Equal(new[] { "icon-0123456789.ico" }, Files(f));
     }
 
+    // As another program left it, after a copy that lost the marks
+    private string Copied(string name, string text = "[.ShellClassInfo]\r\nIconResource=\"EE511F77.ico\",0\r\n[Generator]\r\nName=LovelyFolders\r\n", bool icon = true)
+    {
+        var f = Folder(name);
+        File.WriteAllText(Ini(f), text, Encoding.ASCII);
+        if (icon) File.WriteAllBytes(Path.Combine(f, "EE511F77.ico"), Red);
+        return f;
+    }
+    private static bool Has(string path, FileAttributes mark) => (File.GetAttributes(path) & mark) != 0;
+
+    [Fact]
+    public void Repair_shows_the_look_of_another_program_again_and_undo_takes_it_back()
+    {
+        var f = Copied("hotel");
+        var icon = Path.Combine(f, "EE511F77.ico");
+        var start = File.ReadAllBytes(Ini(f));
+        var marks = new[] { Ini(f), icon }.Select(File.GetAttributes).ToArray();
+        Assert.Equal(LookState.Repairable, _engine.StateOf(f));
+        Assert.Equal(1, _engine.Repair(new[] { f }).Changed);
+        Assert.Equal(start, File.ReadAllBytes(Ini(f)));
+        Assert.True(Has(f, FileAttributes.ReadOnly) && Has(Ini(f), FileAttributes.Hidden) && Has(icon, FileAttributes.Hidden));
+        Assert.Equal(LookState.Fine, _engine.StateOf(f));
+        Assert.Equal(1, _engine.Repair(new[] { f }).AlreadyRight);
+
+        var step = _engine.Journal.List().Single();
+        Assert.Equal(OperationKind.Repair, step.Kind);
+        Assert.Equal(1, _engine.Undo(step).Changed);
+        Assert.Equal(marks, new[] { Ini(f), icon }.Select(File.GetAttributes));
+        Assert.False(Has(f, FileAttributes.ReadOnly));
+        Assert.Equal(LookState.Repairable, _engine.StateOf(f));
+    }
+
+    [Fact]
+    public void Repair_finds_the_icon_that_came_along_with_the_folder()
+    {
+        var f = Copied("moved", "[.ShellClassInfo]\r\nIconResource=Q:\\Old place\\EE511F77.ico,0\r\nInfoTip=x\r\n");
+        Assert.Equal(1, _engine.Repair(new[] { f }).Changed);
+        Assert.Equal(new[] { "[.ShellClassInfo]", "IconResource=EE511F77.ico,0", "InfoTip=x" }, File.ReadAllLines(Ini(f)));
+        Assert.Equal(LookState.Fine, _engine.StateOf(f));
+
+        // Kept in the program, whose folder has another name since Windows was set up again
+        Apply(Folder("other"), Blue, inside: false);
+        var g = Copied("kept", "[.ShellClassInfo]\r\nIconResource=C:\\Users\\Before\\AppData\\Local\\Crystal Folders\\Icons\\" + Customizer.NameOf(Blue) + ",0\r\n", icon: false);
+        Assert.Equal(1, _engine.Repair(new[] { g }).Changed);
+        Assert.Equal(Blue, FolderIcon.Read(g));
+    }
+
+    [Fact]
+    public void Only_a_look_that_is_there_is_offered_for_repair()
+    {
+        var gone = Copied("gone", icon: false);
+        Assert.Equal(LookState.Lost, _engine.StateOf(gone));
+        Assert.Equal(0, _engine.Repair(new[] { gone }).Changed);
+        Assert.Equal(1, _engine.Reset(new[] { gone }).Changed);
+        Assert.Equal(LookState.Fine, _engine.StateOf(gone));
+        var mine = Folder("mine");
+        Assert.Equal(LookState.Fine, _engine.StateOf(mine));
+        Apply(mine, Blue);
+        Assert.Equal(LookState.Fine, _engine.StateOf(mine));
+        Assert.Equal(LookState.Fine, _engine.StateOf(Copied("note", "[.ShellClassInfo]\r\nInfoTip=x\r\n")));
+        Assert.Equal(LookState.Fine, _engine.StateOf(Path.Combine(_root, "not there")));
+    }
+
+    [Fact]
+    public void A_program_that_lends_its_icon_stays_in_sight()
+    {
+        var f = Copied("tool", "[.ShellClassInfo]\r\nIconResource=tool.exe,0\r\n", icon: false);
+        var tool = Path.Combine(f, "tool.exe");
+        File.WriteAllText(tool, "x");
+        Assert.Equal(1, _engine.Repair(new[] { f }).Changed);
+        Assert.False(Has(tool, FileAttributes.Hidden));
+        Apply(f, Blue);
+        Assert.False(Has(tool, FileAttributes.Hidden));
+    }
+
+    [Theory, InlineData(true), InlineData(false)]
+    public void The_icon_of_another_program_is_hidden_and_not_deleted(bool reset)
+    {
+        var f = Copied("left");
+        var icon = Path.Combine(f, "EE511F77.ico");
+        if (reset) _engine.Reset(new[] { f }); else Apply(f, Blue);
+        Assert.True(Has(icon, FileAttributes.Hidden));
+        Assert.Equal(Red, File.ReadAllBytes(icon));
+        _engine.Undo(_engine.Journal.List()[0]);
+        Assert.False(Has(icon, FileAttributes.Hidden));
+        Assert.Equal(new[] { "desktop.ini", "EE511F77.ico" }, Files(f));
+    }
+
     [Fact]
     public void Reset_leaves_the_icon_of_Windows_alone()
     {
