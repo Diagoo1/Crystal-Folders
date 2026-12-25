@@ -72,9 +72,9 @@ public class DriveTests : IDisposable
         Assert.Equal(1, _engine.Apply(new[] { _drive }, Icon, false).Changed);
         Assert.Equal(1, _engine.Apply(new[] { _drive }, Other, false).Changed);
         Assert.Equal(1, _engine.Note(_drive, "My disk").Changed);
-        Assert.Equal(new[] { "autorun.inf", Customizer.NameOf(Other) }.OrderBy(f => f), On().OrderBy(f => f));
+        Assert.Equal(new[] { "autorun.inf", Customizer.NameInside(Customizer.NameOf(Other)) }.OrderBy(f => f), On().OrderBy(f => f));
         var text = File.ReadAllText(_drive + "autorun.inf");
-        Assert.Contains("icon=" + Customizer.NameOf(Other) + ",0", text);
+        Assert.Contains("icon=" + Customizer.NameInside(Customizer.NameOf(Other)) + ",0", text);
         Assert.Contains("label=My disk", text);
         Assert.Contains("open=setup.exe", text);
         Assert.DoesNotContain("old.ico", text);

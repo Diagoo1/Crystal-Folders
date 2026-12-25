@@ -55,8 +55,26 @@ namespace CrystalFolders.Engine
         /// <summary>What Windows shows while the mouse rests on the folder, or the name of a drive; one of Windows itself is written as "@file,number".</summary>
         public string? Note => Value(NoteKey) is { Length: > 0 } note ? note : null;
 
-        public DesktopIni WithIcon(string? resource) => With(_drive ? new[] { IconKey } : IconKeys, IconKey, resource);
+        public DesktopIni WithIcon(string? resource) => Unsigned().With(_drive ? new[] { IconKey } : IconKeys, IconKey, resource);
         public DesktopIni WithNote(string? note) => With(new[] { NoteKey }, NoteKey, note);
+
+        // Old versions of this program signed the file with a few lines of comment, in the language of the user. Comments of others stay.
+        private static readonly string[] Signatures =
+        {
+            "; Folder Icon By: Crystal Folders", "; أيقونة المجلد بواسطة: كريستال فولدرز", "; Icono de carpeta por: Crystal Folders", "; Icône de dossier par : Crystal Folders", "; Значок папки: Crystal Folders",
+        };
+        private DesktopIni Unsigned()
+        {
+            var at = _lines.FindIndex(l => Signatures.Contains(l.Trim(), StringComparer.OrdinalIgnoreCase));
+            if (at < 0) return this;
+            bool Is(int i, string pattern) => i >= 0 && i < _lines.Count && System.Text.RegularExpressions.Regex.IsMatch(_lines[i].Trim(), pattern, System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            const string rule = "^;\\s*={5,}$";
+            int from = Is(at - 1, rule) ? at - 1 : at, to = at + 1;
+            if (Is(to, "^;[^:]+:.+$") && Is(to + 1, "^;\\s*\\d{4}-\\d\\d-\\d\\d ")) to += 2; // who made it, and when
+            if (Is(to, rule)) to++;
+            if (Is(to, "^$")) to++;
+            return new DesktopIni(_lines.Take(from).Concat(_lines.Skip(to)).ToList(), _encoding, _drive);
+        }
 
         private DesktopIni With(string[] instead, string key, string? value)
         {

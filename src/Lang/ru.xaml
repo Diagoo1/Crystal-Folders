@@ -97,7 +97,7 @@
     <s:String x:Key="Library_Remove">Удалить из библиотеки</s:String>
     <s:String x:Key="Library_RemoveAsk">«{0}» будет удалён из библиотеки. Папки, где он уже используется, его сохранят.</s:String>
     <s:String x:Key="Library_DropTitle">Перетащите значки сюда</s:String>
-    <s:String x:Key="Library_DropHint">Файлы .ico или программы со значками внутри (EXE, DLL).</s:String>
+    <s:String x:Key="Library_DropHint">Значки (ICO), картинки, например PNG и JPG, или программы со значками внутри (EXE, DLL).</s:String>
     <s:String x:Key="Library_Files">Значки</s:String>
     <s:String x:Key="Library_Added">Добавлено в библиотеку: {0}</s:String>
     <s:String x:Key="Library_Bad">Не удалось прочитать значки из этих файлов</s:String>

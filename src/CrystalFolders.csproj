@@ -9,11 +9,11 @@
     <RootNamespace>CrystalFolders</RootNamespace>
     <AssemblyName>CrystalFolders</AssemblyName>
     <!-- The only place of the version. The release on GitHub has it as its tag: v1.0, v1.1, v1.2 ... -->
-    <AppVersion Condition="'$(AppVersion)' == ''">1.0</AppVersion>
+    <AppVersion Condition="'$(AppVersion)' == ''">1.0.1</AppVersion>
     <Version>$(AppVersion)</Version>
     <InformationalVersion>$(AppVersion)</InformationalVersion>
-    <AssemblyVersion>$(AppVersion).0.0</AssemblyVersion>
-    <FileVersion>$(AppVersion).0.0</FileVersion>
+    <AssemblyVersion>$([System.Text.RegularExpressions.Regex]::Match('$(AppVersion).0.0.0', '^\d+\.\d+\.\d+\.\d+'))</AssemblyVersion>
+    <FileVersion>$([System.Text.RegularExpressions.Regex]::Match('$(AppVersion).0.0.0', '^\d+\.\d+\.\d+\.\d+'))</FileVersion>
     <Copyright>Tarek Sadek. MIT License</Copyright>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <Company>Tarek Sadek</Company>

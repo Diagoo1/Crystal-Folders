@@ -97,7 +97,7 @@
     <s:String x:Key="Library_Remove">Remove from the library</s:String>
     <s:String x:Key="Library_RemoveAsk">“{0}” will be removed from the library. Folders that already use it keep it.</s:String>
     <s:String x:Key="Library_DropTitle">Drop icons here</s:String>
-    <s:String x:Key="Library_DropHint">Files that end in .ico, or programs with icons inside (EXE, DLL).</s:String>
+    <s:String x:Key="Library_DropHint">Icons (ICO), pictures such as PNG and JPG, or programs with icons inside (EXE, DLL).</s:String>
     <s:String x:Key="Library_Files">Icons</s:String>
     <s:String x:Key="Library_Added">Added to the library: {0}</s:String>
     <s:String x:Key="Library_Bad">No icons could be read from these files</s:String>

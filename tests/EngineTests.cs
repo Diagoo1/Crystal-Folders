@@ -98,6 +98,52 @@ public class EngineTests : IDisposable
     }
 
     [Fact]
+    public void Nothing_in_the_folder_names_the_program()
+    {
+        var f = Folder("plain");
+        Apply(f, Blue);
+        Assert.DoesNotContain(Files(f), n => n.IndexOf("crystal", StringComparison.OrdinalIgnoreCase) >= 0);
+        Assert.Equal(new[] { "[.ShellClassInfo]", "IconResource=" + Files(f).Single(n => n.EndsWith(".ico")) + ",0" }, File.ReadAllLines(Ini(f)));
+    }
+
+    [Theory]
+    [InlineData("Folder Icon By: Crystal Folders", "Developer: Tarek Sadek")]
+    [InlineData("أيقونة المجلد بواسطة: كريستال فولدرز", "المطور: طارق صادق")]
+    [InlineData("Icono de carpeta por: Crystal Folders", "Desarrollador: Tarek Sadek")]
+    [InlineData("Icône de dossier par : Crystal Folders", "Développeur: Tarek Sadek")]
+    [InlineData("Значок папки: Crystal Folders", "Разработчик: Tarek Sadek")]
+    public void The_signature_of_old_versions_goes_and_undo_brings_it_back(string by, string who)
+    {
+        var f = Folder("signed");
+        var line = "; " + new string('=', 45);
+        File.WriteAllText(Ini(f), $"{line}\r\n; {by}\r\n; {who}\r\n; 2026-06-17 22:45:58\r\n{line}\r\n\r\n; mine\r\n[.ShellClassInfo]\r\nIconResource=folder_icon.ico,0\r\nInfoTip=x\r\n", Encoding.Unicode);
+        File.WriteAllBytes(Path.Combine(f, "folder_icon.ico"), Red);
+        var start = File.ReadAllBytes(Ini(f));
+        Apply(f, Blue);
+        var icon = Files(f).Single(n => n.EndsWith(".ico"));
+        Assert.Equal(new[] { "; mine", "[.ShellClassInfo]", "IconResource=" + icon + ",0", "InfoTip=x" }, File.ReadAllLines(Ini(f)));
+        _engine.Undo(_engine.Journal.List()[0]);
+        Assert.Equal(start, File.ReadAllBytes(Ini(f)));
+        Assert.Equal(new[] { "desktop.ini", "folder_icon.ico" }, Files(f));
+    }
+
+    [Fact]
+    public void An_icon_file_of_version_1_0_is_replaced_and_a_strange_one_stays()
+    {
+        var f = Folder("before");
+        var old = Customizer.NameOf(Red);
+        File.WriteAllBytes(Path.Combine(f, old), Red);
+        File.WriteAllText(Ini(f), "[.ShellClassInfo]\r\nIconResource=" + old + ",0\r\n", Encoding.Unicode);
+        File.WriteAllText(Path.Combine(f, "icon-0123456789.ico"), "of the user");
+        Apply(f, Red); // even with the same look
+        Assert.Equal(new[] { "desktop.ini", "icon-0123456789.ico", Customizer.NameInside(old) }.OrderBy(n => n), Files(f));
+        Apply(f, Blue);
+        Assert.DoesNotContain(Customizer.NameInside(old), Files(f));
+        _engine.Reset(new[] { f });
+        Assert.Equal(new[] { "icon-0123456789.ico" }, Files(f));
+    }
+
+    [Fact]
     public void Reset_leaves_the_icon_of_Windows_alone()
     {
         var f = Folder("music");

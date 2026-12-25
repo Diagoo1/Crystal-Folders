@@ -97,7 +97,7 @@
     <s:String x:Key="Library_Remove">Quitar de la biblioteca</s:String>
     <s:String x:Key="Library_RemoveAsk">«{0}» se quitará de la biblioteca. Las carpetas que ya lo usan lo conservan.</s:String>
     <s:String x:Key="Library_DropTitle">Suelta los iconos aquí</s:String>
-    <s:String x:Key="Library_DropHint">Archivos .ico, o programas con iconos dentro (EXE, DLL).</s:String>
+    <s:String x:Key="Library_DropHint">Iconos (ICO), imágenes como PNG y JPG, o programas con iconos dentro (EXE, DLL).</s:String>
     <s:String x:Key="Library_Files">Iconos</s:String>
     <s:String x:Key="Library_Added">Añadidos a la biblioteca: {0}</s:String>
     <s:String x:Key="Library_Bad">No se han podido leer iconos de estos archivos</s:String>

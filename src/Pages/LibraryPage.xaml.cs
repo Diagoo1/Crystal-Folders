@@ -158,6 +158,11 @@ namespace CrystalFolders
                 try
                 {
                     var name = Path.GetFileNameWithoutExtension(file);
+                    if (Pictures.Types.Contains(Path.GetExtension(file).ToLowerInvariant()))
+                    {
+                        take.Add(new KeyValuePair<string, byte[]>(name, Pictures.ToIcon(await Task.Run(() => Pictures.Load(file)), false, IconShape.Square)));
+                        continue;
+                    }
                     if (!IconExtractor.Handles(file))
                     {
                         var icon = File.ReadAllBytes(file);
@@ -215,7 +220,7 @@ namespace CrystalFolders
 
         private async void Add_Click(object sender, RoutedEventArgs e)
         {
-            var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = App.Text("Library_Add"), Filter = App.Text("Library_Files") + "|*.ico;" + string.Join(";", IconExtractor.Types.Select(t => "*" + t)) };
+            var dialog = new Microsoft.Win32.OpenFileDialog { Multiselect = true, Title = App.Text("Library_Add"), Filter = App.Text("Library_Files") + "|*.ico;" + string.Join(";", Pictures.Types.Concat(IconExtractor.Types).Select(t => "*" + t)) };
             if (dialog.ShowDialog(Main) == true) await Add(dialog.FileNames);
         }
 

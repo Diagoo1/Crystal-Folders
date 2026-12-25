@@ -97,7 +97,7 @@
     <s:String x:Key="Library_Remove">إزالة من المكتبة</s:String>
     <s:String x:Key="Library_RemoveAsk">هتتشال «{0}» من المكتبة. الفولدرات اللي بتستخدمها دلوقتي هتفضل بيها.</s:String>
     <s:String x:Key="Library_DropTitle">اسحب الأيقونات هنا</s:String>
-    <s:String x:Key="Library_DropHint">ملفات ICO، أو برامج جواها أيقونات EXE وDLL.</s:String>
+    <s:String x:Key="Library_DropHint">ملفات ICO، أو صور زي PNG وJPG، أو برامج جواها أيقونات EXE وDLL.</s:String>
     <s:String x:Key="Library_Files">أيقونات</s:String>
     <s:String x:Key="Library_Added">اتضاف للمكتبة: {0}</s:String>
     <s:String x:Key="Library_Bad">الملفات دي مفيهاش أيقونات تتقري</s:String>

@@ -40,7 +40,7 @@ A color, a symbol, letters, a picture or any icon, for one folder or hundreds at
 | 🖼️ **Pictures from inside** | An album gets its cover, a photo folder its first photo, a film folder a frame of a film. |
 | 💡 **Looks by name** | Suggests a look for folders such as "Photos" or "Invoices", in five languages, and learns your own words. |
 | 💾 **Drives too** | An icon and a name for a disk or a USB stick. |
-| 📚 **Icon library** | Your icons, ready ones and those of Windows, with a search. Takes icons out of EXE and DLL files too. |
+| 📚 **Icon library** | Your icons, ready ones and those of Windows, with a search. Turns pictures (PNG, JPG) into icons, and takes icons out of EXE and DLL files. |
 | 🔁 **Image to icon** | Turns PNG, JPG, BMP, GIF and TIFF files into sharp icons. |
 | ↩️ **Undo, always** | See before and after, and take back any change, also days later. |
 | 🖱️ **Right-click menu** | Change a folder straight from File Explorer. You turn it on in Settings. |

@@ -44,6 +44,8 @@ namespace CrystalFolders.Engine
         public Journal Journal { get; }
 
         public static string NameOf(byte[] icon) => "CrystalFolders-" + Hash(icon).Substring(0, 10) + ".ico";
+        /// <summary>What the same icon is called inside a folder of the user: nothing there names this program.</summary>
+        public static string NameInside(string name) => name.Replace("CrystalFolders-", "icon-");
         public string StoredIcon(string name) => Path.Combine(_icons, name);
 
         public Outcome Apply(IReadOnlyList<string> folders, byte[] icon, bool insideFolder, string color = "", string symbol = "", IProgress<int>? progress = null, CancellationToken stop = default)
@@ -60,7 +62,7 @@ namespace CrystalFolders.Engine
         private Change WithIcon(string folder, byte[]? old, string name, bool inside)
         {
             if (Drives.Is(folder)) inside = Drives.Travels(folder);
-            return new Change(Parse(folder, old).WithIcon((inside ? name : StoredIcon(name)) + ",0").ToBytes(), inside ? name : null);
+            return new Change(Parse(folder, old).WithIcon((inside ? NameInside(name) : StoredIcon(name)) + ",0").ToBytes(), inside ? name : null);
         }
 
         /// <summary>An icon of its own for every folder, as one step of the history.</summary>
@@ -165,7 +167,7 @@ namespace CrystalFolders.Engine
         {
             public Change(byte[]? ini, string? icon) { Ini = ini; Icon = icon; }
             public byte[]? Ini { get; }     // null: remove the file
-            public string? Icon { get; }    // the icon file that belongs in the folder
+            public string? Icon { get; }    // the stored icon that belongs in the folder
             public bool OnlyText { get; set; } // the icon files stay
         }
 
@@ -202,7 +204,8 @@ namespace CrystalFolders.Engine
             if (plan(folder, old) is not { } change) return false;
             if (kept) change = new Change(Drives.AsRead(change.Ini), null) { OnlyText = true };
 
-            var iconPath = change.Icon == null ? null : Path.Combine(folder, change.Icon);
+            var iconName = change.Icon == null ? null : NameInside(change.Icon);
+            var iconPath = iconName == null ? null : Path.Combine(folder, iconName);
             var iconMissing = iconPath != null && !File.Exists(iconPath);
             if (Equal(old, change.Ini) && !iconMissing) return false;
 
@@ -213,8 +216,8 @@ namespace CrystalFolders.Engine
                 OldIniAttributes = old == null || kept ? 0 : (int)File.GetAttributes(ini),
                 OldFolderAttributes = (int)File.GetAttributes(folder),
                 NewIniHash = change.Ini == null ? null : Hash(change.Ini),
-                AddedIcon = iconMissing ? change.Icon : null,
-                Removed = change.OnlyText ? new List<StoredFile>() : OwnIcons(folder, Parse(folder, old).Icon).Where(n => !n.Equals(change.Icon, StringComparison.OrdinalIgnoreCase)).Select(n => Keep(folder, n)).ToList(),
+                AddedIcon = iconMissing ? iconName : null,
+                Removed = change.OnlyText ? new List<StoredFile>() : OwnIcons(folder, Parse(folder, old).Icon).Where(n => !n.Equals(iconName, StringComparison.OrdinalIgnoreCase)).Select(n => Keep(folder, n)).ToList(),
             };
             Journal.Add(operation, entry);
             try
@@ -258,7 +261,10 @@ namespace CrystalFolders.Engine
         private static IEnumerable<string> OwnIcons(string folder, string? used)
         {
             foreach (var path in Directory.GetFiles(folder, "CrystalFolders-*.ico"))
-                if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(path), "^CrystalFolders-[0-9A-F]{10}\\.ico$")) yield return Path.GetFileName(path);
+                if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(path), "^CrystalFolders-[0-9A-F]{10}\\.ico$")) yield return Path.GetFileName(path); // 1.0
+            // Others may use such a name too: ours is made from what is in the file
+            foreach (var path in Directory.GetFiles(folder, "icon-*.ico"))
+                if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(path), "^icon-[0-9A-F]{10}\\.ico$") && Path.GetFileName(path) == NameInside(NameOf(File.ReadAllBytes(path)))) yield return Path.GetFileName(path);
             if (OldAppIcon.Equals(used, StringComparison.OrdinalIgnoreCase) && File.Exists(Path.Combine(folder, OldAppIcon))) yield return OldAppIcon;
         }
 

@@ -87,7 +87,7 @@ public class LookTests : IDisposable
         Assert.DoesNotContain(icons.Keys, Customizer.HasIcon);
         var outcome = engine.ApplyEach(icons, true);
         Assert.Equal((3, 0), (outcome.Changed, outcome.Failures.Count));
-        Assert.All(icons, i => { Assert.True(Customizer.HasIcon(i.Key)); Assert.Equal(i.Value, File.ReadAllBytes(Path.Combine(i.Key, Customizer.NameOf(i.Value)))); });
+        Assert.All(icons, i => { Assert.True(Customizer.HasIcon(i.Key)); Assert.Equal(i.Value, File.ReadAllBytes(Path.Combine(i.Key, Customizer.NameInside(Customizer.NameOf(i.Value))))); });
         Assert.Single(engine.Journal.List());
         engine.Undo(outcome.Operation!);
         Assert.All(icons.Keys, f => Assert.Empty(Directory.GetFiles(f)));
